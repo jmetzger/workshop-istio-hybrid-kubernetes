@@ -24,7 +24,7 @@ Geprueft am 2026-12-01 fuer alle 12 Slots: Knoten Ready, SSH-Kurznamen, kubectl/
 - Browser: `observability/06`, `07`, `02` Schritt 6, Kiali- und Jaeger-Klickwege (Chrome-Werkzeuge in der Sitzung nicht verbunden)
 - `virtual-machines/03` Stufe 4 mit den 25 Minuten Wartezeit (nur Befehle ausgefuehrt)
 
-Testwerkzeug: `~/projects/02-training/vorbereitung-istio-telekom-experteach/testwerkzeug/`.
+Testwerkzeug: `~/projects/02-training/vorbereitung/training-istio-telekom/testwerkzeug/`.
 
 **Unterlagen:** pCloud `/Trainings (Live)/2026/2026-12-02 Istio Telekom/Training-Ablauf.txt` (Pad-Eintraege des Laufs 16.-18.11. in Reihenfolge; **Zeiten dort noch alt**). Neues Pad `https://yopad.eu/p/istio-hybrid-1202` mit neuen Zeiten (Tag 1 10:00-16:45, Tag 2 09:00-16:45, Tag 3 09:00-15:15, Mittag 12:30-13:15; Summe wie bisher 17 h). Praesentation "2026-11-16 Istio Training - Presentation" (Google Slides) traegt noch das alte Datum; Vorschlag Kopie mit 02.-04.12., **noch nicht entschieden**. Uebung 2.13 braucht `/tmp/manifests/debug-traffik/orders-and-shop.yml` auf dem Client (angelegt, nach einem Neustart weg). Desktop-Verknuepfung auf den pCloud-Ordner nur anlegen, wenn Laufwerk `P:` eingebunden ist.
 
