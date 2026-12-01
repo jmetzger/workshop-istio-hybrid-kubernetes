@@ -460,10 +460,12 @@ Certificates were valid for 10 minutes and renewed in time. This was measured wi
 
 ## Clean up
 
-The VM stays in the mesh for the next exercises. Make sure both control planes run and the VM is at cluster a:
+The VM stays in the mesh for the next exercises. Make sure both control planes run and the VM is at cluster a. Wait for both rollouts before you run the script: otherwise it still finds cluster a not ready and leaves the VM at cluster b.
 
 ```
 kubectl --context $CTX_A -n cert-manager scale deploy cert-manager-istio-csr --replicas=1
 kubectl --context $CTX_A -n istio-system scale deploy istiod --replicas=1
+kubectl --context $CTX_A -n cert-manager rollout status deploy/cert-manager-istio-csr
+kubectl --context $CTX_A -n istio-system rollout status deploy/istiod
 ~/virtual-machines/vm-refresh-token.sh
 ```

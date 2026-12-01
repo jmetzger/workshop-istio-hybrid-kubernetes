@@ -165,6 +165,7 @@ grafana HTTP 200
 Leave the add-ons installed for the next exercises. To remove them:
 
 ```
+export ADDONS=https://raw.githubusercontent.com/istio/istio/1.29.9/samples/addons
 kubectl delete -f $ADDONS/kiali.yaml -f $ADDONS/grafana.yaml -f $ADDONS/prometheus.yaml
 ```
 
