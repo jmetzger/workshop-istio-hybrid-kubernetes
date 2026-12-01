@@ -33,11 +33,7 @@ cd manifests/debug-traffik
 ```
 
 ```
-nano  orders-and-shop.yml
-```
-
-
-```
+cat > orders-and-shop.yml <<'EOF'
 apiVersion: v1
 kind: ConfigMap
 metadata:
@@ -131,6 +127,7 @@ spec:
                   -d '{"item":"espresso-machine","quantity":2,"coupon":"SPRING-25"}'
                 sleep 5
               done
+EOF
 ```
 
 

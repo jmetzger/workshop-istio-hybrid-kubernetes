@@ -62,7 +62,7 @@ kubectl describe ns default | head
 ## Step 3: Find the sidecar
 
 ```
-kubectl get pod -l app=productpage -o jsonpath='{.items[0].spec.containers[*].name}'; ech
+kubectl get pod -l app=productpage -o jsonpath='{.items[0].spec.containers[*].name}'; echo
 ```
 
 ```

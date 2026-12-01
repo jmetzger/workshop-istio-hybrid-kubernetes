@@ -65,7 +65,7 @@ export VM_IP=<IPv6 address of the VM>
 ```
 
 ```
-# vi 03-manual-endpointslice.yml
+cat > 03-manual-endpointslice.yml <<EOF
 apiVersion: v1
 kind: Service
 metadata:
@@ -93,10 +93,11 @@ ports:
     protocol: TCP
 endpoints:
   - addresses:
-      - "<IPv6 address of the VM>"
+      - "${VM_IP}"
+EOF
 ```
 
-Put your address into the file (`sed -i "s/<IPv6 address of the VM>/$VM_IP/" 03-manual-endpointslice.yml`), then:
+The shell puts your address (`$VM_IP`) into the file. Then:
 
 ```
 kubectl --context $CTX_A apply -f 03-manual-endpointslice.yml

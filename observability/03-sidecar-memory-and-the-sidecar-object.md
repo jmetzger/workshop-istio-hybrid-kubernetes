@@ -132,6 +132,7 @@ Every sidecar went from about 30 MiB to about 85 MiB. No pod in `default` ever c
 Create the file `sidecar-default.yml`. It says: the sidecars in the namespace `default` only need the services of their own namespace (`./*`) and of `istio-system`.
 
 ```
+cat > sidecar-default.yml <<'EOF'
 apiVersion: networking.istio.io/v1
 kind: Sidecar
 metadata:
@@ -142,6 +143,7 @@ spec:
   - hosts:
     - "./*"
     - "istio-system/*"
+EOF
 ```
 
 ```

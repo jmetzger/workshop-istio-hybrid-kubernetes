@@ -33,6 +33,7 @@ The `DestinationRule` gives names to groups of pods (subsets). The `VirtualServi
 `01-destinationrule-reviews.yml`:
 
 ```
+cat > 01-destinationrule-reviews.yml <<'EOF'
 apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
@@ -46,11 +47,13 @@ spec:
     - name: v3
       labels:
         version: v3
+EOF
 ```
 
 `02-virtualservice-reviews-v1.yml`:
 
 ```
+cat > 02-virtualservice-reviews-v1.yml <<'EOF'
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -63,6 +66,7 @@ spec:
         - destination:
             host: reviews
             subset: v1
+EOF
 ```
 
 ```
@@ -83,6 +87,7 @@ kubectl exec deploy/client -c curl -- sh -c 'for i in $(seq 1 20); do curl -s ht
 Now 80 percent to `v1` and 20 percent to `v3`. `03-virtualservice-reviews-80-20.yml`:
 
 ```
+cat > 03-virtualservice-reviews-80-20.yml <<'EOF'
 apiVersion: networking.istio.io/v1
 kind: VirtualService
 metadata:
@@ -100,6 +105,7 @@ spec:
             host: reviews
             subset: v3
           weight: 20
+EOF
 ```
 
 ```

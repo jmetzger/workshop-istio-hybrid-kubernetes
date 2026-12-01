@@ -64,6 +64,7 @@ ssh $VM "systemd-run --unit vm-echo python3 /root/vm-echo-server.py"
 The probe belongs to the `WorkloadGroup`. `04-workloadgroup-probe.yml` is the file `02-workloadgroup.yml` with a `probe` at the end:
 
 ```
+cat > 04-workloadgroup-probe.yml <<'EOF'
 apiVersion: networking.istio.io/v1
 kind: WorkloadGroup
 metadata:
@@ -84,6 +85,7 @@ spec:
     httpGet:
       port: 8000
       path: /
+EOF
 ```
 
 ```

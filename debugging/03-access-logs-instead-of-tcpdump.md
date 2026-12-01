@@ -37,6 +37,7 @@ You see who talks to whom (the two pod addresses) and on which port. You do not 
 In our lab the access log is off. The `Telemetry` API switches it on, here for one namespace. `telemetry-access-log.yml`:
 
 ```
+cat > telemetry-access-log.yml <<'EOF'
 apiVersion: telemetry.istio.io/v1
 kind: Telemetry
 metadata:
@@ -46,6 +47,7 @@ spec:
   accessLogging:
     - providers:
         - name: envoy
+EOF
 ```
 
 ```

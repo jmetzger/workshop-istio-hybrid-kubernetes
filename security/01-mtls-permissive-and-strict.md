@@ -86,10 +86,7 @@ cd manifests/perms/
 ```
 
 ```
-nano peerauthentication-strict.yml
-```
-
-```
+cat > peerauthentication-strict.yml <<'EOF'
 apiVersion: security.istio.io/v1
 kind: PeerAuthentication
 metadata:
@@ -98,6 +95,7 @@ metadata:
 spec:
   mtls:
     mode: STRICT
+EOF
 ```
 
 ```
