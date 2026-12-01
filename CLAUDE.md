@@ -2,7 +2,31 @@
 
 Diese Datei ist **kein Teilnehmer-Material** (Deutsch, nur für die Arbeit mit Claude). Alles andere im Repo ist Teilnehmer-Material und steht **auf Englisch**.
 Die deutschen Vorbereitungsnotizen (Telekom-Gespräche, Messungen, Probleme, Agenda-Entwurf) liegen im Repo `~/projects/02-training/vorbereitung/training-istio-telekom`.
-Format der Übungen: Skill `workshop-training`. Stand dieser Datei: 2026-11-06.
+Format der Übungen: Skill `workshop-training`. Stand dieser Datei: 2026-12-01.
+
+## Stand 2026-12-01: Lab fuer das Training 02.-04.12.2026 (zuerst lesen)
+
+Dieser Abschnitt gilt vor allen aelteren Aussagen weiter unten (Lab, Bastion, Teilnehmer).
+
+**Lab (laeuft und kostet: 72 Hetzner-Server + Client, grob 55 EUR/Tag netto):** Training `tk-2026-12` (Skill `training-hetzner-ipv6-cluster`, `~/ipv6-clusters/tk-2026-12/`), Slots `tln1` (Trainer) bis `tln11` (10 Teilnehmer, unberuehrt) und `tln12` (Test). Istio 1.29.9, K8s v1.35, `ISTIO_CA=csr`, `ISTIO_LINK=ca`, 10 min Zertifikate, `MONITORING=1`. Client `client-istio-telekom.do.t3isp.de` (neu am 2026-12-01, DigitalOcean): **kein fail2ban** (Vorgabe Jochen), `PerSourceMaxStartups 30`, IPv6 nachgeruestet; `tln13`-`tln20` haben kein Lab. Kein eigenes Guacamole (Zugang ueber ExperTeach, Entscheidung Jochen). **Abbau nach dem 2026-12-04, nur nach Bestaetigung.** Die Lab-Skripte brauchen die Token-Quellen aus dem Root des Vorbereitungsrepos `training-istio-telekom` (der Hook laedt sie nur aus dem aktuellen Verzeichnis: Quellen-Datei kopieren, danach wieder loeschen).
+
+Geprueft am 2026-12-01 fuer alle 12 Slots: Knoten Ready, SSH-Kurznamen, kubectl/istioctl/helm, Monitoring-URLs mit Passwort HTTP 200. Nicht probiert: Passwort-Login am Client aus der ExperTeach-Umgebung.
+
+**Test-Slot `tln12` ist veraendert:** Cluster b auf Istio **1.30.8** (Test `upgrade/01`), VM `a-vm1` im Mesh, Scrape-Job `vm-agents` im Prometheus von Cluster a, Testreste in `/home/tln12`. Vor dem Training zuruecksetzen: neu aufbauen (nur nach Bestaetigung) oder fuer weitere Tests per `helm rollback`.
+
+**Here-Document:** alle 7 Seiten, die Dateien per `nano`/`vi`/YAML-Block anlegten, sind umgestellt und getestet (`ec856ee`). Seitenfehler behoben: abgeschnittenes `echo` (`explore-the-lab/01`, `ec856ee`), Aufraeumen in `virtual-machines/03` und `observability/01` (`af0f52e`, Uebungsdateien auf dem Client auf diesem Stand). PDF danach **nicht** neu erzeugt.
+
+**Getestet** (Befehle laufen, Ergebnis passt zur Beschreibung; Zahlen nicht Zeile fuer Zeile verglichen, keine Browser-Klicks): explore-the-lab, ingress, security, traffic, outage, multi-cluster 00-02, virtual-machines 00-workload/00-ports/00-dual-stack-switches/01/03 (Stufe 1-3)/04, health-checks 01, debugging 01-04 (02 sinngemaess), observability 01-05 (02 ohne Schritt 6) und 08, upgrade 01.
+
+**Offen, nicht getestet:**
+- `fundamentals/06`, `07`, `08`; `virtual-machines/00-how-a-vm-joins-the-mesh`, `00-dual-stack-switches-details`, `02` (Dual Stack, optional)
+- `upgrade/02`-`05` (jede Seite braucht den Stand vor dem Upgrade: 1.29.9, VM im Mesh)
+- Browser: `observability/06`, `07`, `02` Schritt 6, Kiali- und Jaeger-Klickwege (Chrome-Werkzeuge in der Sitzung nicht verbunden)
+- `virtual-machines/03` Stufe 4 mit den 25 Minuten Wartezeit (nur Befehle ausgefuehrt)
+
+Testwerkzeug: `~/projects/02-training/vorbereitung-istio-telekom-experteach/testwerkzeug/`.
+
+**Unterlagen:** pCloud `/Trainings (Live)/2026/2026-12-02 Istio Telekom/Training-Ablauf.txt` (Pad-Eintraege des Laufs 16.-18.11. in Reihenfolge; **Zeiten dort noch alt**). Neues Pad `https://yopad.eu/p/istio-hybrid-1202` mit neuen Zeiten (Tag 1 10:00-16:45, Tag 2 09:00-16:45, Tag 3 09:00-15:15, Mittag 12:30-13:15; Summe wie bisher 17 h). Praesentation "2026-11-16 Istio Training - Presentation" (Google Slides) traegt noch das alte Datum; Vorschlag Kopie mit 02.-04.12., **noch nicht entschieden**. Uebung 2.13 braucht `/tmp/manifests/debug-traffik/orders-and-shop.yml` auf dem Client (angelegt, nach einem Neustart weg). Desktop-Verknuepfung auf den pCloud-Ordner nur anlegen, wenn Laufwerk `P:` eingebunden ist.
 
 ## Stand 2026-11-17: Zero-Trust-Seite
 
