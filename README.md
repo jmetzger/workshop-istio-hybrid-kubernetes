@@ -16,6 +16,7 @@ All material in this repository is in English.
      * [Ports of istiod and of the sidecar (sidecar mode)](fundamentals/06-ports-of-istiod-and-the-sidecar.md)
      * [How the sidecar gets into the pod (sidecar injection)](fundamentals/07-sidecar-injection.md)
      * [Who signs the certificates: cert-manager with istio-csr](fundamentals/08-certificates-with-cert-manager-and-istio-csr.md)
+     * [Two ways to make a service of another cluster known: remote secret or ServiceEntry](fundamentals/09-remote-secret-or-serviceentry.md)
 
   1. Several Cluster and virtual machines in one mesh
      * [The big picture: several clusters and virtual machines in one mesh](fundamentals/00-the-big-picture-multi-cluster-and-vms.md)
