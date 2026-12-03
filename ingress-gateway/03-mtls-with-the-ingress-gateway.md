@@ -144,6 +144,16 @@ curl --cacert ca.crt \
 
 `$GATEWAY` is the IPv6 address of the ingress gateway (see [exercise 1](01-expose-bookinfo-over-ipv6.md)).
 
+Tested in the lab (Istio 1.29.9, IPv6 only, openssl certificates, Bookinfo `productpage` behind the gateway):
+
+| Case | Result |
+|---|---|
+| No client certificate | The handshake fails: `tlsv13 alert certificate required` |
+| Certificate from a different CA | The handshake fails: `tlsv1 alert unknown ca` |
+| Valid certificate from the client CA | `HTTP 200` |
+
+The cert-manager variant below was not tested.
+
 ## With cert-manager instead of openssl
 
 In production, cert-manager issues the certificates and renews them. It also puts `ca.crt` into the Secret.
