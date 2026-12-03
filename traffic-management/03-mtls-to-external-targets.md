@@ -188,22 +188,14 @@ The app calls `http://server.example.com/` (port 80) and changes nothing.
 
 ## Does the gateway check the server?
 
-Envoy checks the server's certificate in two ways:
+![What the gateway checks on the server's certificate](/images/egress-server-checks.svg)
 
-- **The CA:** the certificate must be signed by the CA in `ca.crt`. With a wrong CA the connection is refused (`upstream connect error`).
-- **The host name:** the name in the certificate must match. This is what `subjectAltNames` in the `DestinationRule` is for.
+- **The CA is always checked.** The server's certificate must be signed by the CA in `ca.crt`. With a wrong CA the connection is refused.
+- **The name is only checked if you ask for it.** With `sni` set and no `subjectAltNames`, the gateway even accepted a certificate for the wrong name (`wrong.example.com`).
 
-Without `subjectAltNames` the host name is **not** checked as long as `sni` is set. We gave the server a certificate for `wrong.example.com` (signed by the right CA), and the gateway still connected to `server.example.com`. (In the Istio code, `setAutoSniAndAutoSanValidation` in `pilot/pkg/networking/core/cluster_tls.go`, Envoy only checks the name automatically when you set **no** `sni` and **no** `subjectAltNames`.)
+**Always set `subjectAltNames`**, as in the YAML above. Then a certificate for the wrong name is refused.
 
-What we tested with a wrong-name server certificate and a correct one:
-
-| `DestinationRule` | Server certificate for `wrong.example.com` | Server certificate for `server.example.com` |
-|---|---|---|
-| `sni` set, no `subjectAltNames` | accepted (name not checked) | works |
-| `sni` + `subjectAltNames: [server.example.com]` (the YAML above) | **refused** | works |
-| no `sni`, no `subjectAltNames` | **refused** | works |
-
-Use `subjectAltNames`, as in the YAML above. It makes the check explicit.
+(Why: in the Istio code, `setAutoSniAndAutoSanValidation` in `pilot/pkg/networking/core/cluster_tls.go`, Envoy only checks the name automatically when you set neither `sni` nor `subjectAltNames`. All results in the picture were tested in our lab.)
 
 ## Things to know
 
