@@ -33,7 +33,8 @@ All material in this repository is in English.
   1. Steering traffic (theory and trainer demo)
      * [The four objects, and why they matter for debugging](traffic-management/00-the-objects-and-why-they-matter-for-debugging.md)
      * [Trainer demo: traffic shifting, fault injection, and a broken rule](traffic-management/01-trainer-demo-shifting-fault-injection-broken-rule.md)
-     * [Load balancing to external targets: ServiceEntry, resolution, outlier detection](traffic-management/02-load-balancing-to-external-targets.md)
+     * [Load balancing to external targets](traffic-management/02-load-balancing-to-external-targets.md)
+     * [Load balancing to external targets: sticky routing, failing servers, resolution modes](traffic-management/02a-load-balancing-to-external-targets-details.md)
      * [Calling an external mTLS server through an egress gateway](traffic-management/03-mtls-to-external-targets.md)
 
   1. Security
