@@ -76,7 +76,7 @@ One endpoint, an address of cluster a. This is why the spans of **both** cluster
 
 ## Step 3: Read a trace
 
-Open Jaeger in the browser: `https://<your jaeger address>/jaeger` (replace `<your jaeger address>` with the address from `~/monitoring-access.md`, the file already contains the full address).
+Open Jaeger in the browser with the address in `~/monitoring-access.md` (line **Jaeger**). It already ends with `/jaeger`.
 
 1. On the left, **Service**: choose `productpage.default`. Leave the rest, click **Find Traces**.
 2. The list shows your traces. Each line is one request: the name of the first span, the number of spans, one colored label per service (with the number of its spans) and the total duration on the right. Above the list, the dots show duration over time.
@@ -120,7 +120,7 @@ In this picture the span of `reviews` has `istio.cluster_id` = `cluster-b` and `
 
 ## Step 4: Find a slow call
 
-Somebody reports that some page loads are slow, others are fast. We build this in. A `VirtualService` delays every call from the sidecars of cluster a to `details` by 3 seconds. Create the file `01-virtualservice-details-delay.yml` and apply it:
+Somebody reports that some page loads are slow, others are fast. We build this in. A `VirtualService` delays every call from the sidecars of cluster a to `details` by 4 seconds. Create the file `01-virtualservice-details-delay.yml` and apply it:
 
 ```
 cat <<'EOF' > 01-virtualservice-details-delay.yml
@@ -136,7 +136,7 @@ spec:
         delay:
           percentage:
             value: 100
-          fixedDelay: 3s
+          fixedDelay: 4s
       route:
         - destination:
             host: details
@@ -174,9 +174,9 @@ Now go to Jaeger:
 
 ![Jaeger, slow trace](../images/jaeger-5-slow-trace.png)
 
-**Why is it an error?** The delay is 3 seconds, and `productpage` waits **at most 3 seconds** for `details` (in the code of Bookinfo: `timeout=3.0`). It gives up and closes the connection. The sidecar reports this as `http.status_code` = `0` and the flag `DC` (the caller closed the connection). Jaeger shows every such span in red. This is also the reason for the page without details in the browser.
+**Why is it an error, and why 3 seconds and not 4?** The delay is 4 seconds, but `productpage` waits **at most 3 seconds** for `details` (in the code of Bookinfo: `timeout=3.0`). It gives up and closes the connection. The sidecar reports this as `http.status_code` = `0` and the flag `DC` (the caller closed the connection). Jaeger shows every such span in red. This is also the reason for the page without details in the browser.
 
-3. Look for the span of `details` itself. **There is none.** The delay is added by the sidecar of `productpage` **before** the request is sent. The request never reached `details`.
+3. Look for the span of `details` itself. **There is none.** The delay is added by the sidecar of `productpage` **before** the request is sent. The request never reached `details`. (With a delay of exactly 3 seconds, the same as the timeout, some requests still reach `details` just before `productpage` gives up, and their trace has a span of `details`.)
 4. Open the span of `productpage` that is the server side (the one on the level of the `productpage` call from the gateway) and check `istio.cluster_id`. In our lab all 9 slow requests ran through `productpage` in **cluster-a**, and none in cluster-b.
 
 Why? The `VirtualService` exists only in cluster a. The sidecars of cluster b do not know it. The gateway sends a request to `productpage` in cluster a or in cluster b, so about half of the requests are slow. This is the picture of many multi-cluster problems: **the same rule has to exist in both clusters**. A graph with averages would show "a little slower". The trace shows which requests, where, and in which cluster.
@@ -195,17 +195,16 @@ Tracing every request costs CPU in the sidecars and memory in Jaeger. Set the sa
 kubectl -n istio-system patch telemetry lab-tracing --type merge -p '{"spec":{"tracing":[{"providers":[{"name":"jaeger"}],"randomSamplingPercentage":10}]}}'
 ```
 
-Wait 10 seconds. Count the traces of the ingress gateway, make 100 requests, wait 15 seconds, count again. The count asks the Jaeger API from the pod `client` (inside the cluster):
+Wait 10 seconds. Note the time, make 100 requests through the ingress gateway, wait 15 seconds, and count the traces of the gateway **since that time**. The count asks the Jaeger API from the pod `client` (inside the cluster):
 
 ```
-count() { kubectl exec deploy/client -c curl -- curl -s "http://tracing.istio-system/jaeger/api/traces?service=istio-ingressgateway.istio-ingress&limit=1000&lookback=1h" | python3 -c 'import sys,json;print(len(json.load(sys.stdin)["data"]))'; }
-count
+START=$(date +%s)000000
 for i in $(seq 1 100); do curl -s -o /dev/null "http://[$IP]/productpage"; done
 sleep 15
-count
+kubectl exec deploy/client -c curl -- curl -s "http://tracing.istio-system/jaeger/api/traces?service=istio-ingressgateway.istio-ingress&limit=1000&start=$START&end=$(date +%s)000000" | python3 -c 'import sys,json;print(len(json.load(sys.stdin)["data"]))'
 ```
 
-Measured: the count went up by 14 for 100 requests (10 percent, as set, with the usual variation).
+Measured in two runs: 13 and 7 traces for 100 requests (10 percent, as set, with the usual variation). Your number differs. Other traffic through your gateway in this time counts, too.
 
 Two things to remember:
 

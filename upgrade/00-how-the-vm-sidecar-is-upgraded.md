@@ -24,7 +24,7 @@ The Istio documentation has no page about upgrading the sidecar on a VM. We foun
 
 The upgrade is: stop the service `istio`, install the new package, start the service. While the service is stopped, the VM is **not** a mesh member, but the application on the VM still listens on its port. A pod that calls the VM still sends mTLS to that port, and the application answers in plain text. The call fails with `503`, and the error text says `TLS_error`. How long the gap lasts and how many calls fail: see the exercises.
 
-With **two VMs** behind the same Service and the retries of the sidecar switched on (the default in our lab), the restart of one VM after the other cost no call. Without the second VM it cost 5, without the retries 9: [Upgrade two VMs, one after the other](05-upgrade-two-vms-one-after-the-other.md).
+With **two VMs** behind the same Service and the retries of the sidecar switched on (the default in our lab), the restart of one VM after the other cost almost nothing (0 and 1 failed call in two runs). Without the second VM it cost 5, without the retries 9: [Upgrade two VMs, one after the other](05-upgrade-two-vms-one-after-the-other.md).
 
 This is a property of the VM, not of the upgrade. The same happens when the sidecar crashes.
 

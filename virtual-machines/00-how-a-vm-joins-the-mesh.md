@@ -57,7 +57,9 @@ Where the lines come from:
 * **From the mesh configuration of the cluster (`proxyMetadata` in the ConfigMap `istio` in `istio-system`):** every entry there, for example `ISTIO_META_DNS_CAPTURE` and `ISTIO_META_DNS_AUTO_ALLOCATE`. They appear in `mesh.yaml` and in `cluster.env`. (With the dual stack setting in `istiod`, `ISTIO_DUAL_STACK` would appear here, too: see the [optional dual stack page](02-add-a-vm-to-the-mesh-dual-stack-optional.md).)
 * **Fixed by `istioctl`:** `ISTIO_LOCAL_EXCLUDE_PORTS='22,15090,15021,15020'`. These ports are not redirected to Envoy: SSH and the three ports of the sidecar itself.
 
-For a VM with IPv6 only, what `istioctl` wrote is enough: nothing has to be added to `cluster.env`.
+For a VM with IPv6 only, what `istioctl` wrote is enough: no IP setting has to be added to `cluster.env`.
+
+**Our lab adds one thing, because cert-manager signs the certificates** (see [cert-manager with istio-csr](../fundamentals/08-certificates-with-cert-manager-and-istio-csr.md)): `istioctl` does not know about `istio-csr`. The exercise adds the line `CA_ADDR='cert-manager-istio-csr.cert-manager.svc:443'` to `cluster.env` and the address of `istio-csr` to `/etc/hosts`.
 
 ## What the sidecar sets on the VM
 

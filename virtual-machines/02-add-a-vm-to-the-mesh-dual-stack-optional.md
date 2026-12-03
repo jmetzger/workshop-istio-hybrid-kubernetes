@@ -93,7 +93,58 @@ The VM uses the EXTERNAL-IP. The cluster IP (`fd00:...`) exists only inside the 
 
 ### Step 3: Create the objects for the VM
 
-Namespace `vm`, service account `diameter-adapter` and the Service `diameter-adapter` in **both** clusters (so that cluster b finds the VM, too). The `WorkloadGroup` (the template for the VM) only in cluster a. The Service finds the VM by the label `app=diameter-adapter`. The script writes the two files `01-vm-objects.yml` and `02-workloadgroup.yml` and shows their content.
+Namespace `vm`, service account `diameter-adapter` and the Service `diameter-adapter` in **both** clusters (so that cluster b finds the VM, too). The `WorkloadGroup` (the template for the VM) only in cluster a. The Service finds the VM by the label `app=diameter-adapter`. The script writes the two files `01-vm-objects.yml` and `02-workloadgroup.yml` and shows their content. If you type the steps by hand, create the files first (the folder `~/vm-in-the-mesh` is where the script keeps its files):
+
+```
+mkdir -p ~/vm-in-the-mesh && cd ~/vm-in-the-mesh
+cat > 01-vm-objects.yml <<YAML
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: vm
+---
+apiVersion: v1
+kind: ServiceAccount
+metadata:
+  name: diameter-adapter
+  namespace: vm
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: diameter-adapter
+  namespace: vm
+  labels:
+    app: diameter-adapter
+spec:
+  ipFamilyPolicy: SingleStack
+  ipFamilies: [IPv6]
+  ports:
+    - name: http
+      port: 8000
+      targetPort: 8000
+  selector:
+    app: diameter-adapter
+YAML
+cat > 02-workloadgroup.yml <<YAML
+apiVersion: networking.istio.io/v1
+kind: WorkloadGroup
+metadata:
+  name: diameter-adapter
+  namespace: vm
+spec:
+  metadata:
+    labels:
+      app: diameter-adapter
+  template:
+    serviceAccount: diameter-adapter
+    network: net1
+    ports:
+      http: 8000
+YAML
+```
+
+Then apply them:
 
 ```
 kubectl --context $CTX_A apply -f 01-vm-objects.yml -f 02-workloadgroup.yml
@@ -169,6 +220,8 @@ Where the lines come from:
 * **Fixed by `istioctl`:** `ISTIO_LOCAL_EXCLUDE_PORTS='22,15090,15021,15020'`. These ports are not redirected to Envoy: SSH and the three ports of the sidecar itself.
 
 The script **adds** two more lines to `cluster.env` on the VM, because `istioctl` does not write them: `ISTIO_SVC_IP` (the address of the VM, see below) and `DUAL_STACK='true'`.
+
+In our lab it also adds `CA_ADDR` to `cluster.env` and the address of `istio-csr` to `/etc/hosts`, because cert-manager signs the certificates (see [Add a virtual machine to the mesh (IPv6 only)](01-add-a-vm-to-the-mesh.md)).
 
 ### Step 5: Install the sidecar on the VM and start it
 

@@ -142,11 +142,11 @@ grep -v " 200$" ~/upgrade-vm/calls-two.log
     189 200
 ```
 
-In our lab: 189 calls over both restarts, all `200`. The same restart with one VM cost 5 calls ([Upgrade a VM in place](03-upgrade-the-vm-in-place.md)). This is a small test (one pod, five calls per second), not a proof for production load.
+In our lab: 189 calls over both restarts, all `200`. In a second run one call of 225 got `503`, during the restart of the second VM. The same restart with one VM cost 5 calls ([Upgrade a VM in place](03-upgrade-the-vm-in-place.md)). This is a small test (one pod, five calls per second), not a proof for production load.
 
 ## Step 7: The same restart without retries
 
-Why did no call fail? A call to the VM that goes down fails, and the sidecar of the pod tries again, now with the other VM. To see it, switch the retries off for this Service and restart `a-vm1` again (the same package, installed again):
+Why did (almost) no call fail? A call to the VM that goes down fails, and the sidecar of the pod tries again, now with the other VM. To see it, switch the retries off for this Service and restart `a-vm1` again (the same package, installed again):
 
 ```
 cat > no-retries.yml <<'YML'
@@ -199,7 +199,7 @@ started 05:12:40
 05:12:41 503
 ```
 
-Without retries 9 calls failed, from one second before `systemctl stop` returned until one second after the start. Remove the VirtualService:
+Without retries 9 calls failed, from one second before `systemctl stop` returned until one second after the start (6 calls in a second run). Remove the VirtualService:
 
 ```
 kubectl --context $CTX delete -f no-retries.yml
@@ -207,8 +207,8 @@ kubectl --context $CTX delete -f no-retries.yml
 
 ## What to take away
 
-* **With two VMs the restart cost no call, with one VM it cost 5.** The calls that hit the VM that goes down were tried again on the other VM.
-* **The retries did it.** With `retries: attempts: 0` the same restart cost 9 calls. Do not switch the retries off for a Service that is served by VMs.
+* **With two VMs the restart cost almost nothing (0 and 1 failed call in two runs), with one VM it cost 5.** The calls that hit the VM that goes down were tried again on the other VM.
+* **The retries did it.** With `retries: attempts: 0` the same restart cost 9 and 6 calls. Do not switch the retries off for a Service that is served by VMs.
 * **One VM at a time, and wait until it is back.** The loop in step 5 waits for `proxy-status` before the next VM. Two VMs down at the same time is the one-VM case again.
 * **A retry repeats the call.** It is only safe for calls that may be sent twice. We did not test what a retry does to an application that must not see a call twice.
 * **The VM stops answering about one second before `systemctl stop` returns.** The stop takes 6 seconds.

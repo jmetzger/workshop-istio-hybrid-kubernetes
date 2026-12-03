@@ -35,7 +35,7 @@ Open each one and write down one number from it. Set the time range to **Last 1 
 
 ## Step 2: Ask Prometheus for the same numbers
 
-In Grafana choose **Explore** and the data source `prometheus-a` (cluster a). Run each query and compare it with the dashboard.
+In Grafana choose **Explore** and the data source **Prometheus cluster a**. Run each query and compare it with the dashboard.
 
 1. How many proxies are connected to `istiod`?
 

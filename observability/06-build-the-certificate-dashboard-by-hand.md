@@ -12,7 +12,7 @@ The queries in steps 2 and 3 were run against Prometheus in cluster a and cluste
 
 Address of Grafana and the login are in `~/monitoring-access.md`.
 
-**Shortcut:** if you only want the result, import the finished dashboard from this repository: [certificates-dashboard.json](certificates-dashboard.json) (raw file: https://raw.githubusercontent.com/jmetzger/workshop-istio-hybrid-kubernetes/main/observability/certificates-dashboard.json). In Grafana choose **Dashboards**, **New**, **Import**, paste the address of the raw file or the content, click **Load** and **Import**. It is called **My certificates (imported)**. It expects the two data sources of our lab with the identifiers `prometheus-a` and `prometheus-b`. In another Grafana, pick your own data source in the panels afterwards. Then do steps 1 to 3 to understand what the panels ask, and compare it with what you see.
+**Shortcut:** if you only want the result, import the finished dashboard from this repository: [certificates-dashboard.json](certificates-dashboard.json) (raw file: https://raw.githubusercontent.com/jmetzger/workshop-istio-hybrid-kubernetes/main/observability/certificates-dashboard.json). Open the raw file and copy its content. In Grafana choose **Dashboards**, **New**, **Import**, paste the content into the box **Import via dashboard JSON model** (or upload the downloaded file), click **Load** and **Import**. The field **Grafana.com dashboard URL or ID** does not accept the address of the raw file. It is called **My certificates (imported)**. It expects the two data sources of our lab with the identifiers `prometheus-a` and `prometheus-b`. In another Grafana, pick your own data source in the panels afterwards. Then do steps 1 to 3 to understand what the panels ask, and compare it with what you see.
 
 ## Step 1: Where do the numbers come from
 
@@ -144,7 +144,7 @@ Read the query from the inside out. `label_replace(X, "kind", "CA, nobody renews
 
 Open the tab **Transformations** (below the query) and add two transformations:
 
-1. **Organize fields by name**: hide `Time` (click the eye), drag `certificate` to the top and `kind` below it, and rename the fields to `Certificate`, `Kind` and `Expires in` (click the pencil next to the name).
+1. **Organize fields by name**: hide `Time` (click the eye), make sure `certificate` is on top and `kind` below it (drag them if not), and rename the fields to `Certificate`, `Kind` and `Expires in` (type the new name into the field **Rename ...** next to the old one).
 2. **Sort by**: field `Expires in`, do not reverse. The certificate that expires first is on top.
 
 ## Step 6: Show the time as a time, and the colors
@@ -153,9 +153,9 @@ On the right side, search for the option and set it for the column `Expires in` 
 
 | Option | Value | Why |
 |---|---|---|
-| **Standard options > Unit** | **Time > Duration (d, h, m, s)** | the numbers are seconds, `2486480` becomes `28d 18h 41m 20s` |
+| **Standard options > Unit** | **Time / duration (s)** | the numbers are seconds, `300` becomes `5 minutes`, `2486480` becomes weeks |
 | **Standard options > Decimals** | `0` | no fractions of a second |
-| **Table > Cell options > Cell type** | **Colored background** | the whole cell gets the color |
+| **Cell options > Cell type** | **Colored background** | the whole cell gets the color |
 | **Thresholds** | red as base, orange from `0`, green from `300` | red: expired (negative), orange: less than 5 minutes, green: more |
 
 You see the rows of the CAs and of `istiod` in green. The workload rows move between orange and green all the time (the agent renews after half of the lifetime, so a workload with 10 minutes never gets much above 600 and renews at about 300). Why 300 as the limit: it is half of the 10 minutes of our lab. For your own mesh, put the limit where you would want to be warned: for the CAs weeks, not minutes.
@@ -173,8 +173,8 @@ A table shows now. A time series shows the history, and with it whether a certif
 istio_agent_cert_expiry_seconds
 ```
 
-3. Under **Options** set **Legend** to `{{pod}}`, so that every line carries the pod name. Leave **Type** on **Range**.
-4. Unit: **Time > Duration (d, h, m, s)**.
+3. Under **Options** set **Legend** to **Custom** and enter `{{pod}}`, so that every line carries the pod name. Leave **Type** on **Range**.
+4. Unit: **Time / duration (s)**.
 5. Title: `Cluster a: workload certificates, time until they expire`.
 6. At the top right of the dashboard set the time range to **Last 30 minutes** and the refresh to **10s**.
 
