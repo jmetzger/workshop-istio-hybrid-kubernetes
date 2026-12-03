@@ -19,6 +19,7 @@ Two pods talk to each other: `shop` calls the REST API of `orders` every five se
 | 4 | What does the access log show? | `Telemetry` API, log of the sidecar |
 | 5 | What does the caller really send? | `tcpdump` inside the pod of `shop` |
 | 6 | What does the server receive? | `tcpdump` inside the pod of `orders` |
+| 7 | How do I keep the output? | `tee` into a file on the bastion host |
 
 All commands run on your bastion host as your lab user, in cluster a.
 
@@ -309,6 +310,29 @@ Two things to see:
 
 * The call is the same, and now the **answer** is visible too: `{"status": "accepted", "orderId": 4711}`.
 * The caller address is `::6`, not the address of `shop`: the call comes from the sidecar of `orders`, not from `shop` directly. Header names are written in lower case (`x-api-key`): the sidecar rewrote the call.
+
+<a id="save-to-file"></a>
+
+## Step 7: Save the output to a file
+
+The debug container is gone after the call, and so is its output. To keep it, put `tee` behind `kubectl`: the output of the container is streamed to your bastion host, and `tee` writes it into a file there (not into the container) and still shows it on the screen.
+
+> **Hint: Three details that make it work.**
+> * Use `-i`, **not** `-it`. With a terminal (`-t`) kubectl adds a carriage return (`^M`) to every line and mixes the messages of `tcpdump` into the output. Without `-i` kubectl does not attach and you get no output at all.
+> * Use `grep --line-buffered`. In a pipe `grep` collects its output in blocks, so without it nothing arrives before the eight seconds are over.
+> * `tee` runs on the bastion host, outside of `kubectl`. `tee -a` appends to an existing file instead of overwriting it.
+
+```
+kubectl debug -q -i $(kubectl get pod -l app=orders -o name) --image=nicolaka/netshoot --target=orders --profile=netadmin -- sh -c "timeout 8 tcpdump -ni lo -A -s0 -l 'tcp port 8080' | grep -a --line-buffered -i -E 'POST|Host:|Api-Key|^\{|accepted'" | tee orders-rest.log
+```
+
+The screen shows the same lines as in step 6. Afterwards the file is there:
+
+```
+grep -c POST orders-rest.log
+```
+
+The number is the count of captured calls: `shop` sends one every five seconds, so expect one or two in eight seconds.
 
 ## What we learned
 
