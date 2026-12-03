@@ -113,8 +113,10 @@ The app calls `http://server.example.com/` (port 80) and changes nothing.
 - **`credentialName` works on the gateway**, so no files and no pod annotations are needed.
 - **Check the gateway has the certificate:** `istioctl proxy-config secret -n istio-egress deploy/istio-egressgateway` shows `kubernetes://server-mtls` as `ACTIVE`.
 - **`TLS error: Secret is not supplied by SDS`** means the secret is `WARMING`: it is in the wrong namespace, or the gateway tried to read it before it was allowed to. In our test a `kubectl rollout restart` of the gateway fixed the second case.
+- **The host must resolve.** The gateway looks up `server.example.com` in DNS. If the name is not in DNS (for example in a test), the request fails with `no healthy upstream`. For a test, add `endpoints: [{address: <ip or name of the server>}]` to the `ServiceEntry`.
+- **`istioctl analyze` warns** `IST0129 ... MUTUAL but no caCertificates are set`. On a gateway with `credentialName` you can ignore it: the CA comes from `ca.crt` in the Secret, and the connection works.
 - **Rotation needs no restart.** Update the Secret and the gateway picks it up within seconds. Only **new** connections use the new certificate. A connection that stays open keeps the old one.
 - **The gateway does not force the traffic through it.** A pod can still call the server directly if the network allows it. A `NetworkPolicy` that allows outgoing traffic only from the gateway closes this. We did not test that.
 - **Without the `DestinationRule`**, the server answers `400 The plain HTTP request was sent to HTTPS port`. With `SIMPLE` instead of `MUTUAL` it answers `400 No required SSL certificate was sent`.
 
-All of this was tested in our lab with a test server (nginx with `ssl_verify_client on`).
+All of this was tested in our lab (Istio 1.29.9) with a test server (nginx with `ssl_verify_client on`). The YAML on this page was applied exactly as shown.
