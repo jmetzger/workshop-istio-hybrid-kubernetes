@@ -13,11 +13,11 @@
   <text x="500" y="100" text-anchor="middle" font-size="12">Keycloak / Entra ID / ...</text>
 
   <rect x="15" y="150" width="1070" height="270" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
-  <text x="30" y="172" font-weight="700" fill="#374151">Kubernetes cluster</text>
+  <text x="135" y="172" font-weight="700" fill="#374151">Kubernetes cluster</text>
 
   <rect x="30" y="230" width="170" height="90" rx="10" fill="#e5e7eb" stroke="#6b7280" stroke-width="2"/>
   <text x="115" y="270" text-anchor="middle" font-weight="700" font-size="15">Client</text>
-  <text x="115" y="292" text-anchor="middle" font-size="12">holds a JWT</text>
+  <text x="115" y="292" text-anchor="middle" font-size="12">gets a JWT first (step 1)</text>
 
   <rect x="340" y="215" width="230" height="120" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
   <text x="455" y="243" text-anchor="middle" font-weight="700" font-size="15">Ingress gateway (Envoy)</text>
@@ -42,7 +42,7 @@
   <text x="270" y="265" text-anchor="middle" font-size="12">2 Bearer JWT</text>
   <!-- JWKS -->
   <path d="M735,168 L735,85 L602,85" fill="none" stroke="#d97706" stroke-width="2" marker-end="url(#f)"/>
-  <text x="745" y="150" font-size="12">JWKS (public keys)</text>
+  <text x="745" y="138" font-size="12">GET JWKS (public keys)</text>
   <line x1="650" y1="215" x2="572" y2="250" stroke="#d97706" stroke-width="2" marker-end="url(#f)"/>
   <text x="640" y="260" text-anchor="end" font-size="12">xDS</text>
   <!-- 3 forward -->
