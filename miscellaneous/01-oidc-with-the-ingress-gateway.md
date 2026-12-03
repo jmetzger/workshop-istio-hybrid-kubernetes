@@ -47,18 +47,17 @@ With `CUSTOM`, Istio only provides the hook (ext_authz). `provider.name` points 
 
 The IdP is contacted over two different channels:
 
-| Channel | Who calls the IdP | What happens |
-|---|---|---|
-| Front channel (via browser) | The **browser** | oauth2-proxy answers the gateway with `deny` and a `302 Location: https://<idp>/auth?client_id=...&redirect_uri=.../oauth2/callback`. The gateway passes this on, the browser opens the IdP login page, and after the login the IdP redirects the browser back to `/oauth2/callback?code=...`. |
-| Back channel (direct) | The **oauth2-proxy pod** | It sends the `code` together with client ID and client secret to the IdP token endpoint and receives ID and access token. |
+![Who talks to the IdP](/images/oidc-who-talks-to-idp.svg)
 
-Consequences:
+- **Front channel (orange):** the **browser** talks to the IdP. oauth2-proxy answers the gateway with `deny` and a `302` to the IdP, the user logs in there, and the IdP redirects the browser back to `/oauth2/callback?code=...`.
+- **Back channel (blue):** the **oauth2-proxy pod** talks to the IdP directly. It sends the `code` with client ID and client secret to the token endpoint and receives the tokens. The browser never sees them.
 
-- The IdP must be reachable **from the oauth2-proxy pod**. With a restricted egress (`outboundTrafficPolicy: REGISTRY_ONLY`) you need a `ServiceEntry` for the IdP host.
-- The IdP must be reachable **from the browser** as well, because the login page is opened there.
-- The redirect URI (`https://app.example.com/oauth2/callback`) must be registered at the IdP as a valid redirect for the client.
-- After the login, oauth2-proxy sets a **session cookie** (`_oauth2_proxy`, encrypted and signed with `--cookie-secret`). It lives in the browser, not at the IdP. On later requests oauth2-proxy only checks this cookie and does not call the IdP again, except to refresh the token.
-- The gateway asks oauth2-proxy **for every request** (ext_authz). This is why the callback and health paths must be excluded in the policy (see the setup below). Otherwise the callback request itself goes through the check without a session cookie. Depending on the setup (for example with a `pathPrefix` such as `/oauth2/auth` on the extension provider) it is answered with 401 and redirected to the IdP again, so the code is never redeemed and the user ends up in a redirect loop. The exclusion makes this deterministic.
+What follows from this:
+
+- The IdP must be reachable from the **browser** (login page) and from the **oauth2-proxy pod**. With a restricted egress (`outboundTrafficPolicy: REGISTRY_ONLY`) the pod needs a `ServiceEntry` for the IdP host.
+- The redirect URI (`https://app.example.com/oauth2/callback`) must be registered at the IdP for the client.
+- After the login, oauth2-proxy sets a **session cookie** (`_oauth2_proxy`, encrypted and signed with `--cookie-secret`). Later requests only check this cookie. The IdP is asked again only to refresh the token.
+- The gateway asks oauth2-proxy for **every request**, but the callback must not be checked (see `notPaths` in the setup), otherwise the login can end in a redirect loop.
 
 ### Which tokens does Keycloak return?
 
