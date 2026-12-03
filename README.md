@@ -36,6 +36,7 @@ All material in this repository is in English.
      * [Load balancing to external targets](traffic-management/02-load-balancing-to-external-targets.md)
      * [Load balancing to external targets: sticky routing, failing servers, resolution modes](traffic-management/02a-load-balancing-to-external-targets-details.md)
      * [Calling an external mTLS server through an egress gateway](traffic-management/03-mtls-to-external-targets.md)
+     * [Load balancing to several external mTLS servers behind the egress gateway](traffic-management/04-load-balancing-to-external-mtls-targets.md)
 
   1. Security
      * [mTLS between workloads: PERMISSIVE and STRICT](security/01-mtls-permissive-and-strict.md)
