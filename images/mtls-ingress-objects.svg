@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1100 400" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+  </defs>
+  <text x="20" y="28" font-weight="700" font-size="16">How the parts fit together in Kubernetes</text>
+
+  <rect x="20" y="60" width="300" height="290" rx="12" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="170" y="90" text-anchor="middle" font-weight="700" font-size="15">Secret: mtls-credential</text>
+  <text x="170" y="112" text-anchor="middle" font-size="12">Namespace: istio-system</text>
+  <rect x="45" y="135" width="250" height="40" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="170" y="160" text-anchor="middle" font-size="13">tls.crt (server certificate)</text>
+  <rect x="45" y="190" width="250" height="40" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="170" y="215" text-anchor="middle" font-size="13">tls.key (server key)</text>
+  <rect x="45" y="245" width="250" height="40" rx="6" fill="#ffffff" stroke="#d97706"/>
+  <text x="170" y="270" text-anchor="middle" font-size="13">ca.crt (CA of the clients)</text>
+  <text x="170" y="320" text-anchor="middle" font-size="12" fill="#92400e">ca.crt = list of accepted issuers</text>
+
+  <rect x="400" y="60" width="300" height="290" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="550" y="90" text-anchor="middle" font-weight="700" font-size="15">Gateway</text>
+  <text x="550" y="130" text-anchor="middle" font-size="13">port 443, protocol HTTPS</text>
+  <text x="550" y="156" text-anchor="middle" font-size="13">hosts: app.example.com</text>
+  <text x="550" y="190" text-anchor="middle" font-size="13" font-weight="700">tls:</text>
+  <text x="550" y="212" text-anchor="middle" font-size="13">mode: MUTUAL</text>
+  <text x="550" y="234" text-anchor="middle" font-size="13">credentialName: mtls-credential</text>
+  <text x="550" y="290" text-anchor="middle" font-size="12" fill="#166534">MUTUAL = client certificate is required</text>
+
+  <rect x="780" y="60" width="300" height="290" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="930" y="90" text-anchor="middle" font-weight="700" font-size="15">VirtualService</text>
+  <text x="930" y="130" text-anchor="middle" font-size="13">gateways: mtls-gateway</text>
+  <text x="930" y="156" text-anchor="middle" font-size="13">hosts: app.example.com</text>
+  <text x="930" y="190" text-anchor="middle" font-size="13">route: destination host app</text>
+  <text x="930" y="290" text-anchor="middle" font-size="12" fill="#1e40af">says: where does the request go next?</text>
+
+  <line x1="322" y1="205" x2="398" y2="205" stroke="#374151" stroke-width="2" marker-end="url(#a)"/>
+  <text x="360" y="195" text-anchor="middle" font-size="11">name</text>
+  <line x1="702" y1="205" x2="778" y2="205" stroke="#374151" stroke-width="2" marker-start="url(#a)"/>
+  <text x="740" y="195" text-anchor="middle" font-size="11">ref</text>
+</svg>

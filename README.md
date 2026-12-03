@@ -29,6 +29,7 @@ All material in this repository is in English.
   1. Ingress gateway on IPv6
      * [Expose Bookinfo through the ingress gateway over IPv6](ingress-gateway/01-expose-bookinfo-over-ipv6.md)
      * [OpenID Connect at the ingress gateway: JWT validation and oauth2-proxy](ingress-gateway/02-oidc-with-the-ingress-gateway.md)
+     * [Client certificates at the ingress gateway (mTLS)](ingress-gateway/03-mtls-with-the-ingress-gateway.md)
 
   1. Steering traffic (theory and trainer demo)
      * [The four objects, and why they matter for debugging](traffic-management/00-the-objects-and-why-they-matter-for-debugging.md)
