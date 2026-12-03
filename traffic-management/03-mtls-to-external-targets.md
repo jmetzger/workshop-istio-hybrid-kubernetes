@@ -1,10 +1,12 @@
-# Calling an external mTLS server from the mesh
+# Calling an external mTLS server through an egress gateway
 
-The app speaks plain HTTP. The server outside the mesh demands mTLS (a client certificate). The app does not change: **the sidecar (Envoy) does the mTLS.**
+The app speaks plain HTTP. The server outside the mesh demands mTLS (a client certificate). The app does not change: **the egress gateway does the mTLS.**
 
-![The sidecar opens the mTLS connection](/images/egress-mtls-flow.svg)
+![Only the gateway holds the client certificate](/images/egress-gateway-flow.svg)
 
-Envoy is the one connecting to the server, so Envoy is the "client" and needs the client certificate. The app never sees a certificate.
+The sidecar of the app just forwards the HTTP request to the egress gateway. The gateway is Envoy too, and it is the one that connects to the server. So **only the gateway** needs the client certificate. The apps never see one.
+
+Why a gateway and not the sidecar? One place holds the certificate, and one exit has to be opened in the firewall. (Without a gateway, every sidecar that calls the server needs the certificate mounted.)
 
 The mesh's own certificates do not help here. The external server does not trust the mesh CA. You need a client certificate signed by the **server's** CA.
 
@@ -12,36 +14,31 @@ The mesh's own certificates do not help here. The external server does not trust
 
 | What | Where |
 |---|---|
-| `tls.crt` + `tls.key`: client certificate and key | Secret, mounted into the **sidecar** |
-| `ca.crt`: the CA that signed the **server's** certificate | the same Secret |
+| `tls.crt` + `tls.key`: client certificate and key, and `ca.crt`: the CA of the **server** | Secret in the namespace of the egress gateway |
+| `Gateway` | the egress gateway accepts HTTP for the server's host |
+| `VirtualService` | app traffic goes to the gateway, gateway traffic goes to the server |
+| `DestinationRule` with `tls.mode: MUTUAL` | the gateway uses the certificate from the Secret |
 | `ServiceEntry` | declares the external host |
-| `DestinationRule` with `tls.mode: MUTUAL` | tells Envoy to use the certificate |
 
-## 1. Secret and mount into the sidecar
+## 1. Secret in the namespace of the gateway
 
 ```bash
-kubectl create secret generic server-mtls \
+kubectl create -n istio-egress secret generic server-mtls \
   --from-file=tls.crt=client.crt \
   --from-file=tls.key=client.key \
   --from-file=ca.crt=ca.crt
 ```
 
-Two annotations on the pod mount it into the sidecar (not into the app container):
+The gateway must be allowed to **read Secrets** in its namespace. The Helm chart `istio/gateway` creates the needed `Role` and `RoleBinding`. If you built the gateway by hand, add them yourself.
 
-```yaml
-metadata:
-  annotations:
-    sidecar.istio.io/userVolume: '[{"name":"server-mtls","secret":{"secretName":"server-mtls"}}]'
-    sidecar.istio.io/userVolumeMount: '[{"name":"server-mtls","mountPath":"/etc/server-mtls","readOnly":true}]'
-```
-
-## 2. ServiceEntry and DestinationRule
+## 2. The objects
 
 ```yaml
 apiVersion: networking.istio.io/v1
 kind: ServiceEntry
 metadata:
   name: server-example-com
+  namespace: istio-egress
 spec:
   hosts: [server.example.com]
   location: MESH_EXTERNAL
@@ -50,9 +47,46 @@ spec:
   - {number: 80, name: http, protocol: HTTP, targetPort: 443}
 ---
 apiVersion: networking.istio.io/v1
+kind: Gateway
+metadata:
+  name: egress-gw
+  namespace: istio-egress
+spec:
+  selector:
+    istio: egressgateway
+  servers:
+  - port: {number: 80, name: http, protocol: HTTP}
+    hosts: [server.example.com]
+---
+apiVersion: networking.istio.io/v1
+kind: VirtualService
+metadata:
+  name: server-via-egress
+  namespace: istio-egress
+spec:
+  hosts: [server.example.com]
+  gateways: [mesh, egress-gw]
+  http:
+  - match:
+    - gateways: [mesh]
+      port: 80
+    route:
+    - destination:
+        host: istio-egressgateway.istio-egress.svc.cluster.local
+        port: {number: 80}
+  - match:
+    - gateways: [egress-gw]
+      port: 80
+    route:
+    - destination:
+        host: server.example.com
+        port: {number: 80}
+---
+apiVersion: networking.istio.io/v1
 kind: DestinationRule
 metadata:
   name: server-example-com
+  namespace: istio-egress
 spec:
   host: server.example.com
   trafficPolicy:
@@ -61,21 +95,26 @@ spec:
         number: 80
       tls:
         mode: MUTUAL
-        clientCertificate: /etc/server-mtls/tls.crt
-        privateKey: /etc/server-mtls/tls.key
-        caCertificates: /etc/server-mtls/ca.crt
+        credentialName: server-mtls
         sni: server.example.com
 ```
 
-The app calls `http://server.example.com/` (port 80). Envoy connects to port 443 with mTLS.
+The VirtualService has two rules:
+
+- **From the mesh** (the app's sidecar): send it to the egress gateway.
+- **At the gateway**: send it on to the external host. There the `DestinationRule` turns it into mTLS on port 443.
+
+The app calls `http://server.example.com/` (port 80) and changes nothing.
 
 ## Things to know
 
 - **`MUTUAL`, not `ISTIO_MUTUAL`.** `ISTIO_MUTUAL` uses the mesh's own certificates (traffic inside the mesh). For an external server with its own CA it is `MUTUAL`.
 - **The app must use `http://`.** If it already speaks `https://`, Envoy cannot add TLS on top.
-- **Use file paths, not `credentialName`.** On a sidecar `DestinationRule` `credentialName` did not work in our lab (Istio 1.29.9): the request went out as plain HTTP. On a gateway it works.
-- **Certificate rotation needs no pod restart.** Update the Secret and the sidecar loads the new files after a few minutes. Only **new** connections use the new certificate. A connection that stays open keeps the old one.
-- **Without the `DestinationRule`** the server answers `400 The plain HTTP request was sent to HTTPS port`. With `SIMPLE` instead of `MUTUAL` it answers `400 No required SSL certificate was sent`.
-- **Egress gateway:** if you want one central exit (one place for the certificate), the gateway does the mTLS instead of the sidecar. There `credentialName` works, and the Secret lives in the gateway's namespace. We tested this too, but this page does not describe it.
+- **`credentialName` works on the gateway**, so no files and no pod annotations are needed.
+- **Check the gateway has the certificate:** `istioctl proxy-config secret -n istio-egress deploy/istio-egressgateway` shows `kubernetes://server-mtls` as `ACTIVE`.
+- **`TLS error: Secret is not supplied by SDS`** means the secret is `WARMING`: it is in the wrong namespace, or the gateway tried to read it before it was allowed to. In our test a `kubectl rollout restart` of the gateway fixed the second case.
+- **Rotation needs no restart.** Update the Secret and the gateway picks it up within seconds. Only **new** connections use the new certificate. A connection that stays open keeps the old one.
+- **The gateway does not force the traffic through it.** A pod can still call the server directly if the network allows it. A `NetworkPolicy` that allows outgoing traffic only from the gateway closes this. We did not test that.
+- **Without the `DestinationRule`**, the server answers `400 The plain HTTP request was sent to HTTPS port`. With `SIMPLE` instead of `MUTUAL` it answers `400 No required SSL certificate was sent`.
 
 All of this was tested in our lab with a test server (nginx with `ssl_verify_client on`).
