@@ -39,6 +39,24 @@ For Istio it makes no difference who signs in the end: `istio-csr` always create
 
 **Why not ACME?** ACME proves that you own a DNS name (with an HTTP or a DNS challenge). A mesh certificate has no DNS name. It carries the identity of a service account as a URI, for example `spiffe://cluster.local/ns/default/sa/bookinfo-productpage`. There is no ACME challenge for that. Here `istio-csr` does the proof itself: it asks the Kubernetes API whose token it got. For the certificate of an ingress gateway with a real DNS name, ACME works as usual. That is a different certificate.
 
+## Two other ways to sign (not built in our lab)
+
+`istio-csr` and the sidecar behave the same in both. Only the `Issuer` behind cert-manager changes.
+
+**A: Vault behind cert-manager.** cert-manager has an issuer for Vault. It sends the request to Vault, and Vault signs with the key of the intermediate CA. The key never enters the cluster. The Vault role must allow URI SANs, because the identity of a workload is a SPIFFE URI.
+
+![Variant A: Vault PKI behind cert-manager](/images/istio-csr-variant-vault-pki.svg)
+
+**B: Only the CA of the company may sign, no intermediate CA for the mesh.** Then every workload certificate is signed by that CA, and cert-manager only forwards the request. This needs an issuer for this CA (for example ADCS, EJBCA or Venafi, through an extra issuer controller). Check three things with the owner of the CA:
+
+* **Load:** one request per sidecar for every renewal. With a short lifetime this is a steady stream.
+* **Availability:** if the CA is down, new pods get no certificate. Running pods live until their certificate expires.
+* **Profile:** the CA must allow the URI SAN and the key usages that mTLS needs.
+
+A constrained subordinate CA for the mesh (name constraints, path length 0) avoids all three. That is usually the better request.
+
+![Variant B: only the company CA may sign](/images/istio-csr-variant-customer-ca.svg)
+
 ## Why this matters for debugging
 
 * **Two things can fail now.** Without `istiod` a sidecar gets no new configuration. Without `istio-csr` or cert-manager it gets no new certificate.

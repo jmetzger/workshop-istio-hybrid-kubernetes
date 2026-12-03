@@ -1,0 +1,56 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1160 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="vf" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+    <marker id="vr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+  </defs>
+  <text x="20" y="28" font-weight="700" font-size="16">Variant A: Vault PKI behind cert-manager</text>
+
+  <rect x="15" y="50" width="850" height="250" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="30" y="72" font-weight="700" fill="#374151">Kubernetes cluster</text>
+  <rect x="915" y="50" width="230" height="250" rx="12" fill="#fff" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="930" y="72" font-weight="700" fill="#374151">Outside the cluster</text>
+
+  <rect x="30" y="100" width="200" height="110" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="130" y="128" text-anchor="middle" font-weight="700" font-size="15">pilot-agent</text>
+  <text x="130" y="150" text-anchor="middle" font-size="12">creates private key</text>
+  <text x="130" y="168" text-anchor="middle" font-size="12">sends CSR + SA token</text>
+  <text x="130" y="190" text-anchor="middle" font-size="12" fill="#166534">key stays in the pod</text>
+
+  <rect x="330" y="100" width="200" height="110" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="430" y="128" text-anchor="middle" font-weight="700" font-size="15">istio-csr</text>
+  <text x="430" y="150" text-anchor="middle" font-size="12">validates token</text>
+  <text x="430" y="168" text-anchor="middle" font-size="12">creates CertificateRequest</text>
+  <text x="430" y="190" text-anchor="middle" font-size="12" fill="#1e40af">not a CA</text>
+
+  <rect x="630" y="100" width="200" height="110" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="730" y="128" text-anchor="middle" font-weight="700" font-size="15">cert-manager</text>
+  <text x="730" y="150" text-anchor="middle" font-size="12">Vault Issuer</text>
+  <text x="730" y="168" text-anchor="middle" font-size="12">forwards CSR to Vault</text>
+  <text x="730" y="190" text-anchor="middle" font-size="12" fill="#92400e">client / adapter</text>
+
+  <rect x="930" y="100" width="200" height="110" rx="10" fill="#ede9fe" stroke="#7c3aed" stroke-width="2"/>
+  <text x="1030" y="124" text-anchor="middle" font-weight="700" font-size="15">Vault PKI</text>
+  <text x="1030" y="146" text-anchor="middle" font-size="12">holds intermediate key</text>
+  <text x="1030" y="164" text-anchor="middle" font-size="12">role: URI SAN allowed</text>
+  <text x="1030" y="186" text-anchor="middle" font-size="12" font-weight="600">signs pki/sign/&lt;role&gt;</text>
+
+  <line x1="232" y1="130" x2="328" y2="130" stroke="#374151" stroke-width="2" marker-end="url(#vf)"/>
+  <text x="280" y="120" text-anchor="middle" font-size="11">CSR (gRPC)</text>
+  <line x1="532" y1="130" x2="628" y2="130" stroke="#374151" stroke-width="2" marker-end="url(#vf)"/>
+  <text x="580" y="120" text-anchor="middle" font-size="11">CertificateRequest</text>
+  <line x1="832" y1="130" x2="928" y2="130" stroke="#374151" stroke-width="2" marker-end="url(#vf)"/>
+  <text x="880" y="120" text-anchor="middle" font-size="11">sign request</text>
+
+  <line x1="928" y1="180" x2="832" y2="180" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#vr)"/>
+  <text x="880" y="198" text-anchor="middle" font-size="11" fill="#166534">certificate</text>
+  <line x1="628" y1="180" x2="532" y2="180" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#vr)"/>
+  <text x="580" y="198" text-anchor="middle" font-size="11" fill="#166534">signed cert</text>
+  <line x1="328" y1="180" x2="232" y2="180" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#vr)"/>
+  <text x="280" y="198" text-anchor="middle" font-size="11" fill="#166534">leaf + chain</text>
+
+  <text x="30" y="250" font-size="13" font-weight="600">Chain:</text>
+  <text x="85" y="250" font-size="13">workload cert → intermediate CA (in Vault) → root CA (offline)</text>
+  <text x="30" y="276" font-size="13">The intermediate key never enters the cluster.</text>
+</svg>
