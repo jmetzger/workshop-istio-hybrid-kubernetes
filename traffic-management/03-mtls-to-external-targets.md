@@ -20,6 +20,56 @@ The mesh's own certificates do not help here. The external server does not trust
 | `DestinationRule` with `tls.mode: MUTUAL` | the gateway uses the certificate from the Secret |
 | `ServiceEntry` | declares the external host |
 
+## 0. Get the client certificate
+
+In real life the **owner of the server** signs your client certificate with their CA. You create the key and a certificate request (CSR) and send only the CSR. The private key never leaves you.
+
+```bash
+# 1. Key and certificate request. The CN is the name the server will see.
+openssl req -newkey rsa:2048 -nodes \
+  -subj "/O=MyCompany/CN=my-app" \
+  -keyout client.key -out client.csr
+
+# 2. Send client.csr to the server owner.
+#    You get back client.crt (signed by their CA) and their ca.crt.
+
+# 3. Check what you got
+openssl x509 -in client.crt -noout -subject -issuer -dates -ext extendedKeyUsage
+```
+
+The certificate must allow `clientAuth` and must not be expired. `ca.crt` is the CA that signed the **server's** certificate. Envoy uses it to check the server.
+
+### For a test: be your own CA
+
+If you have no real server, create your own CA and sign everything yourself:
+
+```bash
+# CA
+openssl req -x509 -newkey rsa:2048 -nodes -days 30 \
+  -subj "/O=Training/CN=Training CA" \
+  -keyout ca.key -out ca.crt
+
+# Server certificate (the host name must be in the SAN)
+openssl req -newkey rsa:2048 -nodes \
+  -subj "/CN=server.example.com" \
+  -keyout server.key -out server.csr
+openssl x509 -req -in server.csr -days 30 \
+  -CA ca.crt -CAkey ca.key -CAcreateserial \
+  -extfile <(printf "subjectAltName=DNS:server.example.com\nextendedKeyUsage=serverAuth") \
+  -out server.crt
+
+# Client certificate: sign the CSR from above with the same CA
+openssl x509 -req -in client.csr -days 30 \
+  -CA ca.crt -CAkey ca.key -CAcreateserial \
+  -extfile <(printf "extendedKeyUsage=clientAuth") \
+  -out client.crt
+
+# Check
+openssl verify -CAfile ca.crt server.crt client.crt
+```
+
+The server gets `server.crt`, `server.key` and `ca.crt` (to check clients). The gateway gets `client.crt`, `client.key` and `ca.crt` (to check the server). With cert-manager the same can be done with `Certificate` objects, see [Client certificates at the ingress gateway](../ingress-gateway/03-mtls-with-the-ingress-gateway.md).
+
 ## 1. Secret in the namespace of the gateway
 
 ```bash
