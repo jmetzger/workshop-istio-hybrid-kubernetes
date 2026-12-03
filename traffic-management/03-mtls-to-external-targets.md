@@ -156,6 +156,17 @@ The VirtualService has two rules:
 
 The app calls `http://server.example.com/` (port 80) and changes nothing.
 
+## Does the gateway check the server?
+
+Envoy checks the server's certificate against `ca.crt` from the Secret. Two things we tested:
+
+- **The CA is checked.** With a wrong CA in `ca.crt`, the connection is refused (`upstream connect error`).
+- **The host name is NOT checked** in this setup. We gave the server a certificate for `wrong.example.com` (signed by the right CA), and the gateway still connected to `server.example.com`.
+
+Why? In the Istio code (`pilot/pkg/networking/core/cluster_tls.go`, function `setAutoSniAndAutoSanValidation`) Envoy only checks the host name automatically when you set **no** `sni` and **no** `subjectAltNames` in the `DestinationRule`. Our `DestinationRule` sets `sni`, so only the chain is checked.
+
+If you want the name checked too, add the name you expect to the `DestinationRule` (`subjectAltNames: [server.example.com]`) or leave out `sni`. We read this in the code and did not test it.
+
 ## Things to know
 
 - **`MUTUAL`, not `ISTIO_MUTUAL`.** `ISTIO_MUTUAL` uses the mesh's own certificates (traffic inside the mesh). For an external server with its own CA it is `MUTUAL`.
