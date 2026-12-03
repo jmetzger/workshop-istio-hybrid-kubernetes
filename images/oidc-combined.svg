@@ -45,7 +45,7 @@
 <line x1="790" y1="516" x2="562" y2="516" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#g)"/>
 <text x="675.0" y="508" text-anchor="middle" font-size="12" fill="#111827" stroke="#fff" stroke-width="4" paint-order="stroke">9 JWTs: id / access / refresh token</text>
 <line x1="560" y1="560" x2="102" y2="560" stroke="#16a34a" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#g)"/>
-<text x="330.0" y="552" text-anchor="middle" font-size="12" fill="#111827" stroke="#fff" stroke-width="4" paint-order="stroke">10 Set-Cookie (session) - browser never sees the JWT</text>
+<text x="330.0" y="552" text-anchor="middle" font-size="12" fill="#111827" stroke="#fff" stroke-width="4" paint-order="stroke">10 Set-Cookie (via gateway) - browser never sees the JWT</text>
 <line x1="100" y1="682" x2="328" y2="682" stroke="#374151" stroke-width="2" marker-end="url(#f)"/>
 <text x="215.0" y="674" text-anchor="middle" font-size="12" fill="#111827" stroke="#fff" stroke-width="4" paint-order="stroke">11 GET /app + cookie</text>
 <line x1="330" y1="726" x2="558" y2="726" stroke="#374151" stroke-width="2" marker-end="url(#f)"/>

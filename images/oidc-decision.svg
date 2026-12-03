@@ -8,12 +8,12 @@
 
   <rect x="400" y="55" width="300" height="60" rx="10" fill="#f3f4f6" stroke="#6b7280" stroke-width="2"/>
   <text x="550" y="82" text-anchor="middle" font-weight="700">Who is the client?</text>
-  <text x="550" y="102" text-anchor="middle" font-size="12">Does it already carry a token?</text>
+  <text x="550" y="102" text-anchor="middle" font-size="12">Does it get a token from the IdP by itself?</text>
 
   <line x1="480" y1="117" x2="260" y2="175" stroke="#374151" stroke-width="2" marker-end="url(#a)"/>
   <line x1="620" y1="117" x2="840" y2="175" stroke="#374151" stroke-width="2" marker-end="url(#a)"/>
-  <text x="340" y="140" text-anchor="middle" font-size="12">yes: API / service client</text>
-  <text x="760" y="140" text-anchor="middle" font-size="12">no: browser user, needs login</text>
+  <text x="300" y="140" text-anchor="middle" font-size="12">yes: API / service client</text>
+  <text x="800" y="140" text-anchor="middle" font-size="12">no: browser user, needs login</text>
 
   <rect x="40" y="180" width="440" height="200" rx="12" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
   <text x="260" y="208" text-anchor="middle" font-weight="700" font-size="15">Variant 1: JWT validation only</text>
@@ -31,5 +31,5 @@
   <text x="840" y="284" text-anchor="middle" font-size="13">+ extensionProviders in meshConfig</text>
   <text x="840" y="302" text-anchor="middle" font-size="13">+ AuthorizationPolicy (CUSTOM)</text>
   <text x="840" y="336" text-anchor="middle" font-size="12">Extra component in the cluster</text>
-  <text x="840" y="356" text-anchor="middle" font-size="12">Optional: also check the JWT (variant 1)</text>
+  <text x="840" y="356" text-anchor="middle" font-size="12">Add JWT + claim check: variant 3</text>
 </svg>
