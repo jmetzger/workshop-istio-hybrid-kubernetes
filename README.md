@@ -28,7 +28,6 @@ All material in this repository is in English.
 
   1. Ingress gateway on IPv6
      * [Expose Bookinfo through the ingress gateway over IPv6](ingress-gateway/01-expose-bookinfo-over-ipv6.md)
-     * [OpenID Connect at the ingress gateway: JWT validation and oauth2-proxy](ingress-gateway/02-oidc-with-the-ingress-gateway.md)
      * [Client certificates at the ingress gateway (mTLS)](ingress-gateway/03-mtls-with-the-ingress-gateway.md)
 
   1. Steering traffic (theory and trainer demo)
@@ -93,3 +92,6 @@ All material in this repository is in English.
 
   1. Training pad
      * [Yopad 16.11. - 18.11.2026: links, exercises and schedule of the training](yopad-2026-11-16-18.md)
+
+  1. Miscellaneous
+     * [OpenID Connect at the ingress gateway: JWT validation and oauth2-proxy](miscellaneous/01-oidc-with-the-ingress-gateway.md)
