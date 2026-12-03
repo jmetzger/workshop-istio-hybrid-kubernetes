@@ -12,12 +12,13 @@
   <text x="500" y="80" text-anchor="middle" font-weight="700" font-size="15">Identity provider</text>
   <text x="500" y="100" text-anchor="middle" font-size="12">Keycloak / Entra ID / ...</text>
 
-  <rect x="15" y="150" width="1070" height="270" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
-  <text x="135" y="172" font-weight="700" fill="#374151">Kubernetes cluster</text>
+  <rect x="220" y="150" width="865" height="270" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="236" y="172" font-weight="700" fill="#374151">Kubernetes cluster</text>
 
   <rect x="30" y="230" width="170" height="90" rx="10" fill="#e5e7eb" stroke="#6b7280" stroke-width="2"/>
   <text x="115" y="270" text-anchor="middle" font-weight="700" font-size="15">Client</text>
   <text x="115" y="292" text-anchor="middle" font-size="12">gets a JWT first (step 1)</text>
+  <text x="115" y="342" text-anchor="middle" font-size="12" fill="#6b7280">outside the cluster</text>
 
   <rect x="340" y="215" width="230" height="120" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
   <text x="455" y="243" text-anchor="middle" font-weight="700" font-size="15">Ingress gateway (Envoy)</text>
@@ -51,9 +52,9 @@
 
   <!-- failures -->
   <line x1="340" y1="350" x2="202" y2="350" stroke="#dc2626" stroke-width="2" marker-end="url(#r)"/>
-  <text x="270" y="342" text-anchor="middle" font-size="12" fill="#991b1b">invalid token: 401</text>
-  <text x="270" y="372" text-anchor="middle" font-size="12" fill="#991b1b">no token: 403</text>
-  <text x="270" y="392" text-anchor="middle" font-size="12" fill="#991b1b">(only with AuthorizationPolicy)</text>
+  <text x="236" y="342" font-size="12" fill="#991b1b">invalid token: 401</text>
+  <text x="236" y="372" font-size="12" fill="#991b1b">no token: 403</text>
+  <text x="236" y="392" font-size="12" fill="#991b1b">(only with AuthorizationPolicy)</text>
 
   <!-- curl examples for steps 1 and 2 -->
   <rect x="15" y="440" width="1070" height="76" rx="8" fill="#f3f4f6" stroke="#374151" stroke-width="2"/>
