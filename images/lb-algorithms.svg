@@ -1,0 +1,86 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1180 440" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#374151"/></marker>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+    <marker id="x" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#9ca3af"/></marker>
+  </defs>
+  <text x="20" y="28" text-anchor="start" font-size="16" fill="#111827" font-weight="700">Four ways to pick the endpoint for the next request (6 requests, 3 endpoints)</text>
+  <rect x="15" y="45" width="275" height="375" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="30" y="67" font-weight="700" fill="#374151">ROUND_ROBIN</text>
+  <text x="152" y="88" text-anchor="middle" font-size="12" fill="#374151">one after the other</text>
+  <rect x="75" y="102" width="155" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="152.5" y="126" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">Client</text>
+  <text x="152.5" y="148" text-anchor="middle" font-size="12">6 requests</text>
+  <rect x="45" y="205" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="152.5" y="238.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint a</text>
+  <text x="152" y="251" text-anchor="middle" font-size="11" fill="#166534">2 requests</text>
+  <polyline points="75,156 29,170 29,233 43,233" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="45" y="273" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="152.5" y="306.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint b</text>
+  <text x="152" y="319" text-anchor="middle" font-size="11" fill="#166534">2 requests</text>
+  <polyline points="75,156 29,170 29,301 43,301" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="45" y="341" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="152.5" y="374.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint c</text>
+  <text x="152" y="387" text-anchor="middle" font-size="11" fill="#166534">2 requests</text>
+  <polyline points="75,156 29,170 29,369 43,369" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <text x="152" y="408" text-anchor="middle" font-size="12" fill="#111827" font-weight="700">always the same order</text>
+  <rect x="305" y="45" width="275" height="375" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="320" y="67" font-weight="700" fill="#374151">LEAST_REQUEST</text>
+  <text x="442" y="88" text-anchor="middle" font-size="12" fill="#374151">fewest open requests wins</text>
+  <rect x="365" y="102" width="155" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="442.5" y="126" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">Client</text>
+  <text x="442.5" y="148" text-anchor="middle" font-size="12">6 requests</text>
+  <rect x="335" y="205" width="215" height="56" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="442.5" y="238.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint a</text>
+  <text x="442" y="251" text-anchor="middle" font-size="11" fill="#92400e">4 open: gets 1</text>
+  <polyline points="365,156 319,170 319,233 333,233" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="335" y="273" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="442.5" y="306.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint b</text>
+  <text x="442" y="319" text-anchor="middle" font-size="11" fill="#166534">2 open: gets 2</text>
+  <polyline points="365,156 319,170 319,301 333,301" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="335" y="341" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="442.5" y="374.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint c</text>
+  <text x="442" y="387" text-anchor="middle" font-size="11" fill="#166534">0 open: gets 3</text>
+  <polyline points="365,156 319,170 319,369 333,369" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <text x="442" y="408" text-anchor="middle" font-size="12" fill="#111827" font-weight="700">a slow endpoint gets less</text>
+  <rect x="595" y="45" width="275" height="375" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="610" y="67" font-weight="700" fill="#374151">RANDOM</text>
+  <text x="732" y="88" text-anchor="middle" font-size="12" fill="#374151">dice roll per request</text>
+  <rect x="655" y="102" width="155" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="732.5" y="126" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">Client</text>
+  <text x="732.5" y="148" text-anchor="middle" font-size="12">6 requests</text>
+  <rect x="625" y="205" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="732.5" y="238.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint a</text>
+  <text x="732" y="251" text-anchor="middle" font-size="11" fill="#166534">3 requests</text>
+  <polyline points="655,156 609,170 609,233 623,233" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="625" y="273" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="732.5" y="306.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint b</text>
+  <text x="732" y="319" text-anchor="middle" font-size="11" fill="#166534">1 request</text>
+  <polyline points="655,156 609,170 609,301 623,301" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="625" y="341" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="732.5" y="374.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint c</text>
+  <text x="732" y="387" text-anchor="middle" font-size="11" fill="#166534">2 requests</text>
+  <polyline points="655,156 609,170 609,369 623,369" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <text x="732" y="408" text-anchor="middle" font-size="12" fill="#111827" font-weight="700">evens out over many requests</text>
+  <rect x="885" y="45" width="275" height="375" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="900" y="67" font-weight="700" fill="#374151">consistentHash</text>
+  <text x="1022" y="88" text-anchor="middle" font-size="12" fill="#374151">same key, same endpoint</text>
+  <rect x="945" y="102" width="155" height="54" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="1022.5" y="126" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">Client</text>
+  <text x="1022.5" y="148" text-anchor="middle" font-size="12">x-user: anna / bob</text>
+  <rect x="915" y="205" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="1022.5" y="238.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint a</text>
+  <text x="1022" y="251" text-anchor="middle" font-size="11" fill="#166534">bob: 2 requests</text>
+  <polyline points="945,156 899,170 899,233 913,233" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="915" y="273" width="215" height="56" rx="10" fill="#ecfccb" stroke="#65a30d" stroke-width="2"/>
+  <text x="1022.5" y="306.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint b</text>
+  <text x="1022" y="319" text-anchor="middle" font-size="11" fill="#166534">anna: 4 requests</text>
+  <polyline points="945,156 899,170 899,301 913,301" fill="none" stroke="#16a34a" stroke-width="2" marker-end="url(#g)"/>
+  <rect x="915" y="341" width="215" height="56" rx="10" fill="#f3f4f6" stroke="#9ca3af" stroke-width="2"/>
+  <text x="1022.5" y="374.0" text-anchor="middle" font-weight="700" font-size="15" fill="#111827">endpoint c</text>
+  <text x="1022" y="387" text-anchor="middle" font-size="11" fill="#6b7280">gets nothing</text>
+  <text x="1022" y="408" text-anchor="middle" font-size="12" fill="#111827" font-weight="700">sticky, but may be uneven</text>
+</svg>
