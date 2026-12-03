@@ -26,6 +26,11 @@ All commands run on your bastion host as your lab user. Bookinfo is already depl
 ## Step 0: Prepare 
 
 ```
+# Build a cluster-mesh first
+```
+
+
+```
 mkdir -p ~/zero-trust
 cd ~/zero-trust
 ```
