@@ -147,6 +147,7 @@ spec:
         mode: MUTUAL
         credentialName: server-mtls
         sni: server.example.com
+        subjectAltNames: [server.example.com]   # check the host name in the server certificate
 ```
 
 The VirtualService has two rules:
@@ -158,14 +159,22 @@ The app calls `http://server.example.com/` (port 80) and changes nothing.
 
 ## Does the gateway check the server?
 
-Envoy checks the server's certificate against `ca.crt` from the Secret. Two things we tested:
+Envoy checks the server's certificate in two ways:
 
-- **The CA is checked.** With a wrong CA in `ca.crt`, the connection is refused (`upstream connect error`).
-- **The host name is NOT checked** in this setup. We gave the server a certificate for `wrong.example.com` (signed by the right CA), and the gateway still connected to `server.example.com`.
+- **The CA:** the certificate must be signed by the CA in `ca.crt`. With a wrong CA the connection is refused (`upstream connect error`).
+- **The host name:** the name in the certificate must match. This is what `subjectAltNames` in the `DestinationRule` is for.
 
-Why? In the Istio code (`pilot/pkg/networking/core/cluster_tls.go`, function `setAutoSniAndAutoSanValidation`) Envoy only checks the host name automatically when you set **no** `sni` and **no** `subjectAltNames` in the `DestinationRule`. Our `DestinationRule` sets `sni`, so only the chain is checked.
+Without `subjectAltNames` the host name is **not** checked as long as `sni` is set. We gave the server a certificate for `wrong.example.com` (signed by the right CA), and the gateway still connected to `server.example.com`. (In the Istio code, `setAutoSniAndAutoSanValidation` in `pilot/pkg/networking/core/cluster_tls.go`, Envoy only checks the name automatically when you set **no** `sni` and **no** `subjectAltNames`.)
 
-If you want the name checked too, add the name you expect to the `DestinationRule` (`subjectAltNames: [server.example.com]`) or leave out `sni`. We read this in the code and did not test it.
+What we tested with a wrong-name server certificate and a correct one:
+
+| `DestinationRule` | Server certificate for `wrong.example.com` | Server certificate for `server.example.com` |
+|---|---|---|
+| `sni` set, no `subjectAltNames` | accepted (name not checked) | works |
+| `sni` + `subjectAltNames: [server.example.com]` (the YAML above) | **refused** | works |
+| no `sni`, no `subjectAltNames` | **refused** | works |
+
+Use `subjectAltNames`, as in the YAML above. It makes the check explicit.
 
 ## Things to know
 
