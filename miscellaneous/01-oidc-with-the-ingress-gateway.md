@@ -69,21 +69,16 @@ spec:
         requestPrincipals: ["*"]   # only requests with a valid JWT
 ```
 
-### How does the client know it has to get a token from the IdP?
+### How does the client know it needs a token?
 
-In variant 1 it does not find out by itself. This is set up beforehand:
+It does not find out by itself. You set it up beforehand:
 
-1. The client is registered at the IdP (in Keycloak as a client with `client_id` and `client_secret`) and gets the rights it needs.
-2. The client is configured with the IdP address and credentials (config, secret or environment variable).
-3. The token endpoint can be derived from the issuer URL via discovery: `https://<idp>/realms/<realm>/.well-known/openid-configuration`.
-4. Machines get the token with the client credentials flow against the token endpoint.
-
-"Client" means two things here: an **entry in Keycloak** (Clients, with `client_id`, `client_secret` and allowed flows, only a registration) and the **program** that makes the calls (your script, service or `curl`). Keycloak does not ship that program, you write or configure it. It uses the credentials from the entry.
-
-Example with `curl` (client credentials flow, steps 1 and 2 in the diagram):
+- Register the client at the IdP (Keycloak: a *client* with `client_id` and `client_secret`).
+- Give the program that makes the calls (script, service, curl) the IdP address and these credentials.
+- Machines get the token with the **client credentials flow**. The token endpoint comes from `https://<idp>/realms/<realm>/.well-known/openid-configuration`.
 
 ```bash
-# 1 obtain the token from the IdP
+# 1 get the token from the IdP
 TOKEN=$(curl -s -X POST \
   https://keycloak.example.com/realms/demo/protocol/openid-connect/token \
   -d grant_type=client_credentials \
@@ -94,13 +89,9 @@ TOKEN=$(curl -s -X POST \
 curl -H "Authorization: Bearer $TOKEN" https://app.example.com/api
 ```
 
-Libraries such as `keycloak-js` are meant for apps that handle the login themselves, not for the case where oauth2-proxy sits in front.
+The gateway does not tell the client where to log in. No token gives `403`, an invalid token gives `401`, and neither names the IdP. Browsers are different (variant 2): oauth2-proxy answers with a `302` redirect to the IdP.
 
-The gateway tells the client almost nothing: no token gives `403` (`RBAC: access denied`), an invalid token gives `401` (`Jwt verification fails`), neither names the IdP. Do not rely on Istio setting a `WWW-Authenticate` header that points to the IdP.
-
-This is the difference to variants 2 and 3: with a browser the system tells the client. oauth2-proxy answers with `302 Location: https://<idp>/auth?...` and the browser follows the redirect, without any configuration by the user.
-
-> Pitfall: `RequestAuthentication` alone does **not** reject requests without a token. Only the `AuthorizationPolicy` with `requestPrincipals` enforces it. A request with an *invalid* token is always rejected with 401. A request with *no* token gets 403 once the policy is in place.
+> Pitfall: `RequestAuthentication` alone does **not** reject requests without a token. Only the `AuthorizationPolicy` with `requestPrincipals` does.
 
 ## Variant 2: browser login with oauth2-proxy
 
