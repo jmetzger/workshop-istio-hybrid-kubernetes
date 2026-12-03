@@ -177,7 +177,9 @@ spec:
         subjectAltNames: [server.example.com]   # check the host name in the server certificate
 ```
 
-The VirtualService has two rules:
+![The two rules of the VirtualService](/images/egress-virtualservice-rules.svg)
+
+The VirtualService has two rules, one for each station:
 
 - **From the mesh** (the app's sidecar): send it to the egress gateway.
 - **At the gateway**: send it on to the external host. There the `DestinationRule` turns it into mTLS on port 443.
