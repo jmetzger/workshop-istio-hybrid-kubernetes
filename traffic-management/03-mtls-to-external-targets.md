@@ -20,6 +20,33 @@ The mesh's own certificates do not help here. The external server does not trust
 | `DestinationRule` with `tls.mode: MUTUAL` | the gateway uses the certificate from the Secret |
 | `ServiceEntry` | declares the external host |
 
+## Before you start: the egress gateway must be running
+
+Everything below assumes an egress gateway pod in the namespace `istio-egress`. Our lab only has an ingress gateway, so install the egress gateway first. It is the same Helm chart as the ingress gateway, installed a second time:
+
+```bash
+kubectl create namespace istio-egress
+kubectl label namespace istio-egress istio-injection=enabled
+
+helm install istio-egressgateway istio/gateway -n istio-egress \
+  --version 1.29.9 \
+  --set labels.istio=egressgateway \
+  --set service.type=ClusterIP
+```
+
+- Use the **same version** as your `istiod` (here 1.29.9).
+- `labels.istio=egressgateway` is what the `Gateway` object below selects (`istio: egressgateway`).
+- `service.type=ClusterIP`: the gateway is only used from inside the cluster, so it needs no external address.
+- The chart also creates the `Role` and `RoleBinding` that let the gateway read Secrets in its namespace.
+
+Check that it runs:
+
+```bash
+kubectl get deploy,svc,role -n istio-egress
+```
+
+You should see the deployment `istio-egressgateway` with `1/1` ready.
+
 ## 0. Get the client certificate
 
 In real life the **owner of the server** signs your client certificate with their CA. You create the key and a certificate request (CSR) and send only the CSR. The private key never leaves you.
@@ -79,7 +106,7 @@ kubectl create -n istio-egress secret generic server-mtls \
   --from-file=ca.crt=ca.crt
 ```
 
-The gateway must be allowed to **read Secrets** in its namespace. The Helm chart `istio/gateway` creates the needed `Role` and `RoleBinding`. If you built the gateway by hand, add them yourself.
+The gateway must be allowed to **read Secrets** in its namespace. The Helm chart creates the needed `Role` and `RoleBinding` (see above). Create the Secret **after** the gateway is installed. If you built the gateway by hand, add the `Role` yourself, before the gateway starts.
 
 ## 2. The objects
 
