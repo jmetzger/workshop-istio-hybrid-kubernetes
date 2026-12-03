@@ -52,12 +52,13 @@ The IdP is contacted over two different channels:
 - **Front channel (orange):** the **browser** talks to the IdP. oauth2-proxy answers the gateway with `deny` and a `302` to the IdP, the user logs in there, and the IdP redirects the browser back to `/oauth2/callback?code=...`.
 - **Back channel (blue):** the **oauth2-proxy pod** talks to the IdP directly. It sends the `code` with client ID and client secret to the token endpoint and receives the tokens. The browser never sees them.
 
-What follows from this:
-
-- The IdP must be reachable from the **browser** (login page) and from the **oauth2-proxy pod**. With a restricted egress (`outboundTrafficPolicy: REGISTRY_ONLY`) the pod needs a `ServiceEntry` for the IdP host.
-- The redirect URI (`https://app.example.com/oauth2/callback`) must be registered at the IdP for the client.
-- After the login, oauth2-proxy sets a **session cookie** (`_oauth2_proxy`, encrypted and signed with `--cookie-secret`). Later requests only check this cookie. The IdP is asked again only to refresh the token.
-- The gateway asks oauth2-proxy for **every request**, but the callback must not be checked (see `notPaths` in the setup), otherwise the login can end in a redirect loop.
+> [!IMPORTANT]
+> **Checklist: what must be in place**
+>
+> 1. **IdP reachable twice:** from the browser (login page) and from the oauth2-proxy pod. With a restricted egress (`REGISTRY_ONLY`) the pod needs a `ServiceEntry` for the IdP.
+> 2. **Redirect URI registered:** `https://app.example.com/oauth2/callback` must be allowed for the client at the IdP.
+> 3. **Session cookie:** after the login oauth2-proxy only checks the cookie (`_oauth2_proxy`, signed with `--cookie-secret`). The IdP is asked again only to refresh the token.
+> 4. **Callback not checked:** the gateway asks oauth2-proxy for every request, except `/oauth2/*` (see `notPaths` in the setup). Otherwise the login can end in a redirect loop.
 
 ### Which tokens does Keycloak return?
 
