@@ -96,4 +96,4 @@ All material in this repository is in English.
      * [Yopad 16.11. - 18.11.2026: links, exercises and schedule of the training](yopad-2026-11-16-18.md)
 
   1. Miscellaneous
-     * [OpenID Connect at the ingress gateway: JWT validation and oauth2-proxy](miscellaneous/01-oidc-with-the-ingress-gateway.md)
+     * [OpenID Connect at the ingress gateway: browser login with oauth2-proxy, JWT and claim check](miscellaneous/01-oidc-with-the-ingress-gateway.md)
