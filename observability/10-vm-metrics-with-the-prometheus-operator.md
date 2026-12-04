@@ -77,6 +77,17 @@ Compare with the job from step 7 of the certificate exercise:
 
 **Measured:** about a minute after `kubectl apply`, the target `scrapeConfig/vm/vm-agents` was `up` and `istio_agent_cert_expiry_seconds{pod="a-vm1"}` returned the remaining seconds (457 at that moment). The label `pod: a-vm1` is what the certificate table shows as the name, so the dashboard works without a change.
 
+### `ScrapeConfig` is still alpha
+
+`ScrapeConfig` is `monitoring.coreos.com/v1alpha1`. `ServiceMonitor`, `PodMonitor` and `PrometheusRule` are `v1`. We checked this on 2026-12-04: the current Prometheus Operator (v0.95.2, chart `kube-prometheus-stack` 94.4.2) serves the CRD **only as `v1alpha1`**, and its documentation says: *"the ScrapeConfig custom resource definition is currently at Alpha level and will be graduated to Beta in a future release."*
+
+What this means for you:
+
+- It works and is widely used. Alpha here means: **the fields can still change**, with fewer promises than for `v1`.
+- Read the release notes of the operator before an upgrade, and look for changes to `ScrapeConfig`.
+- When the version changes (to `v1beta1` later), you have to change `apiVersion` in your objects.
+- If your team does not accept alpha objects, the Prometheus resource has a stable alternative: `spec.additionalScrapeConfigs` (a Secret with the plain Prometheus job, the same text as in our ConfigMap). The operator documentation recommends it over the CRD for exactly this case. We did not test it.
+
 ## Option: ServiceMonitor with a Service without selector
 
 If you want a `ServiceMonitor` anyway (for example because the team only allows that kind of object), you can build the Service and its endpoints yourself:
