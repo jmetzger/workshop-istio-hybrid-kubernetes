@@ -16,10 +16,10 @@ Measured in our lab (Istio 1.29.9, sidecar mode, the Prometheus and Alertmanager
 
 ## How it works
 
-![Alerting: the sidecars count, Prometheus holds the rules and finds the problem, Alertmanager decides who is told; a rule is inactive, pending or firing](/images/alerting-overview.svg)
+![Alerting: the sidecars count, Prometheus scrapes them, holds the rules and finds the problem, Alertmanager decides who is told; a rule is inactive, pending or firing](/images/alerting-overview.svg)
 
 ```
-Envoy sidecar --(istio_requests_total)--> Prometheus --(rule is true for 1 min)--> Alertmanager --> receiver
+Envoy sidecar <--(Prometheus scrapes istio_requests_total)-- Prometheus --(rule is true for 1 min)--> Alertmanager --> receiver
 ```
 
 - **Prometheus** holds the **rules** and evaluates them every few seconds. A rule is a query plus a condition. Prometheus *finds* the problem.

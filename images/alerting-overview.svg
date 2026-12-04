@@ -16,8 +16,8 @@
   <text x="56" y="228" fill="#1a5fb4" font-size="12" font-family="Consolas, monospace">destination_service_name</text>
   <text x="56" y="262" fill="#555" font-size="13">nothing to configure</text>
 
-  <line x1="260" y1="200" x2="348" y2="200" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
-  <text x="304" y="188" text-anchor="middle" fill="#555" font-size="12">scrape</text>
+  <line x1="348" y1="200" x2="262" y2="200" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="304" y="188" text-anchor="middle" fill="#555" font-size="12">scrapes</text>
 
   <!-- 2 prometheus -->
   <text x="350" y="96" font-weight="bold" fill="#222">2. Find the problem</text>
