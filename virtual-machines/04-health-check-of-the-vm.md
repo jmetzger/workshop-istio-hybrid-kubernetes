@@ -121,10 +121,19 @@ ssh $VM "chown istio-proxy: /etc/istio/config/mesh /var/run/secrets/tokens/istio
 After half a minute the `WorkloadEntry` has a status:
 
 ```
+kubectl -n vm get workloadEntry -o yaml
+```
+
+
+```
 diameter-adapter-2a01-4f8-c014-77c2--1-net1 Healthy=True () 
 ```
 
 The log of the agent on the VM (`/var/log/istio/istio.log`):
+
+```
+ssh $VM cat /var/log/istio/istio.log
+```
 
 ```
 info	healthcheck	starting health check for health.AggregateProber in 0s
