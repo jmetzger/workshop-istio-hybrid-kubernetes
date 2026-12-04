@@ -56,6 +56,30 @@ What follows from this (read from the source code of Istio and istio-csr, **not 
 - A new intermediate under the **same root** changes nothing for the sidecars: old and new leaves are both valid until the old ones expire.
 - There is **no revocation**. If an intermediate key is stolen, the stolen intermediate stays valid until it expires or until its root is removed from the bundle of every sidecar. For a root change first add the new root, wait until every sidecar has it, only then remove the old one.
 
+## If a CA is compromised
+
+![A CA is compromised: four steps, and what a sidecar trusts before and after the restart](/images/trust-chain-compromise.svg)
+
+**Istio does not learn about it.** There is no path from the PKI to the sidecars that could report a revocation (no CRL, no OCSP, no callback). A sidecar knows only what is in its `ROOTCA`. If the PKI declares a CA invalid, the mesh keeps trusting it until you change the bundle.
+
+What to do (read from the source code, **not tried in our lab**):
+
+1. **PKI:** create a new root and a new intermediate with new keys.
+2. **cert-manager:** point the `Issuer` at the new intermediate.
+3. **istio-csr:** put the new root into its root file and remove the old one. `istio-csr` reloads the file and refuses every chain that does not lead to one of its current roots. The `ConfigMap istio-ca-root-cert` is updated.
+4. **Workloads:** restart all pods, at the same time if you can. A new sidecar fetches a leaf and the new bundle.
+
+Until a pod is restarted it keeps the old bundle in memory and still accepts everything that was signed with the stolen key. Pods with the old and pods with the new bundle reject each other until all are restarted: that short outage is the price of the cut.
+
+| Compromised | What to do |
+|---|---|
+| **The root** | Every intermediate and every leaf below it is worthless. All four steps. |
+| **Only the intermediate** | A new intermediate alone is not enough: the stolen one stays valid until it expires, because nothing revokes it. To end it now, do all four steps with a new root as well. Short lifetimes for intermediates keep the window small. |
+
+Do **not** keep the old root next to the new one in this case: a forged certificate would still validate against it. Having both roots in the bundle is right for a **planned** change: add the new root first, wait until every sidecar has it, then remove the old one.
+
+Adding anchors through `meshConfig.caCertificates` (with `ISTIO_MULTIROOT_MESH=true` in `istiod` and `PROXY_CONFIG_XDS_AGENT=true` in the sidecars) pushes them to the sidecars at once, but it can only **add**. A root that `istio-csr` still delivers is not removed by it.
+
 ## Which `Issuer`?
 
 For Istio it makes no difference who signs in the end: `istio-csr` always creates a `CertificateRequest`, and only the `Issuer` object changes.

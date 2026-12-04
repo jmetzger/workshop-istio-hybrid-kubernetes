@@ -1,0 +1,84 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1160 700" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="28" font-weight="700" font-size="16" fill="#374151">A CA is compromised: the four steps (nobody tells Istio, you have to do it)</text>
+
+  <!-- Steps -->
+  <rect x="20" y="50" width="250" height="125" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="145" y="76" text-anchor="middle" font-weight="700" font-size="16">1. PKI</text>
+  <text x="145" y="102" text-anchor="middle">Create a new Root and</text>
+  <text x="145" y="122" text-anchor="middle">a new Intermediate</text>
+  <text x="145" y="148" text-anchor="middle" fill="#92400e">new keys, not the old ones</text>
+
+  <rect x="310" y="50" width="250" height="125" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="435" y="76" text-anchor="middle" font-weight="700" font-size="16">2. cert-manager</text>
+  <text x="435" y="102" text-anchor="middle">Point the Issuer at the</text>
+  <text x="435" y="122" text-anchor="middle">new Intermediate</text>
+  <text x="435" y="148" text-anchor="middle" fill="#92400e">new leaves are signed by it</text>
+
+  <rect x="600" y="50" width="250" height="125" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="725" y="76" text-anchor="middle" font-weight="700" font-size="16">3. istio-csr</text>
+  <text x="725" y="102" text-anchor="middle">Put the new Root into its</text>
+  <text x="725" y="122" text-anchor="middle">root file, remove the old one</text>
+  <text x="725" y="148" text-anchor="middle" fill="#1e40af">old chains are refused</text>
+
+  <rect x="890" y="50" width="250" height="125" rx="10" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="1015" y="76" text-anchor="middle" font-weight="700" font-size="16">4. Workloads</text>
+  <text x="1015" y="102" text-anchor="middle">Restart all pods</text>
+  <text x="1015" y="122" text-anchor="middle">at the same time</text>
+  <text x="1015" y="148" text-anchor="middle" fill="#166534">each gets a new bundle</text>
+
+  <line x1="270" y1="112" x2="310" y2="112" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="560" y1="112" x2="600" y2="112" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <line x1="850" y1="112" x2="890" y2="112" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <!-- Before / after -->
+  <text x="20" y="215" font-weight="700" font-size="16" fill="#374151">What one sidecar trusts</text>
+
+  <rect x="20" y="230" width="500" height="200" rx="10" fill="#fff7ed" stroke="#d97706" stroke-width="2"/>
+  <text x="270" y="258" text-anchor="middle" font-weight="700" font-size="16">Pod not restarted yet</text>
+  <text x="270" y="284" text-anchor="middle">ROOTCA = <tspan font-weight="700">old Root</tspan> (a copy in memory)</text>
+  <text x="45" y="320" fill="#166534">accepts: the old chain</text>
+  <text x="45" y="346" fill="#b91c1c" font-weight="700">accepts: a forged certificate signed with the stolen key</text>
+  <text x="45" y="372" fill="#b91c1c">rejects: the new chain</text>
+  <text x="45" y="406" fill="#92400e" font-size="13">The sidecar does not ask anyone. It keeps this copy until it fetches</text>
+  <text x="45" y="424" fill="#92400e" font-size="13">a new bundle (renewal or restart).</text>
+
+  <line x1="520" y1="330" x2="640" y2="330" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="580" y="318" text-anchor="middle" fill="#374151">restart</text>
+
+  <rect x="640" y="230" width="500" height="200" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="890" y="258" text-anchor="middle" font-weight="700" font-size="16">Pod restarted</text>
+  <text x="890" y="284" text-anchor="middle">ROOTCA = <tspan font-weight="700">new Root</tspan></text>
+  <text x="665" y="320" fill="#166534">accepts: the new chain</text>
+  <text x="665" y="346" fill="#b91c1c">rejects: the old chain</text>
+  <text x="665" y="372" fill="#b91c1c" font-weight="700">rejects: the forged certificate</text>
+  <text x="665" y="406" fill="#166534" font-size="13">Only now the compromise is over for this pod.</text>
+  <text x="665" y="424" fill="#166534" font-size="13">Pods with old and new bundle reject each other until all are restarted.</text>
+
+  <!-- Two cases -->
+  <text x="20" y="470" font-weight="700" font-size="16" fill="#374151">Which CA was compromised?</text>
+
+  <rect x="20" y="485" width="550" height="125" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="295" y="512" text-anchor="middle" font-weight="700" font-size="16">The Root</text>
+  <text x="40" y="540">Every Intermediate and every leaf below it is worthless.</text>
+  <text x="40" y="562">Do all four steps.</text>
+  <text x="40" y="590" fill="#991b1b">The Root key can sign new Intermediates for the attacker.</text>
+
+  <rect x="590" y="485" width="550" height="125" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="865" y="512" text-anchor="middle" font-weight="700" font-size="16">Only the Intermediate</text>
+  <text x="610" y="540">A new Intermediate alone is not enough: the stolen one stays</text>
+  <text x="610" y="562">valid until it expires. To end it now, do all four steps.</text>
+  <text x="610" y="590" fill="#92400e">Short lifetimes for Intermediates keep this window small.</text>
+
+  <!-- Warning -->
+  <rect x="20" y="630" width="1120" height="55" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="2" stroke-dasharray="6 4"/>
+  <text x="40" y="653" font-weight="700" fill="#b91c1c">Do not keep the old Root next to the new one.</text>
+  <text x="40" y="674" fill="#374151">A forged certificate would still validate against the old Root. For a planned change, add the new Root first and remove the old one later.</text>
+</svg>
