@@ -1,5 +1,7 @@
 # A VM in the mesh and the Prometheus Operator: PodMonitor, ServiceMonitor or ScrapeConfig?
 
+![A VM with the Prometheus Operator: PodMonitor and ServiceMonitor find no target, only a fixed address (ScrapeConfig, or hand-written Endpoints) reaches the VM](/images/vm-metrics-operator-objects.svg)
+
 ## What we do
 
 In [Make the expiry of certificates visible](02-certificate-expiry.md) (step 7) the VM `a-vm1` is put into the certificate table. The Istio agent on the VM reports `istio_agent_cert_expiry_seconds` on port 15020, and we add a job `vm-agents` to the ConfigMap of the Prometheus.

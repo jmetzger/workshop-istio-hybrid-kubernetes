@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 620" width="1200" height="620" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="arr" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#d9730d"/></marker>
+    <marker id="arb" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#4a6fa5"/></marker>
+  </defs>
+  <rect width="1200" height="620" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">A VM in the mesh with the Prometheus Operator: which object can scrape it?</text>
+  <text x="600" y="58" text-anchor="middle" fill="#555" font-size="13">The operator turns these objects into Prometheus configuration. Only a fixed address reaches a VM. Measured on tln12.</text>
+  <text x="40" y="98" font-weight="bold" fill="#222">1. Object you write</text>
+  <text x="330" y="98" font-weight="bold" fill="#222">2. What Prometheus reads from it</text>
+  <text x="880" y="98" font-weight="bold" fill="#222">3. The VM</text>
+
+  <rect x="40" y="112" width="250" height="90" rx="8" fill="#f3f6fb" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="56" y="140" font-weight="bold" fill="#222">PodMonitor</text>
+  <text x="56" y="164" fill="#555" font-size="12.5">selector app=diameter-adapter</text>
+  <text x="56" y="183" fill="#555" font-size="12.5">port 15020</text>
+  <line x1="291" y1="157" x2="328" y2="157" stroke="#4a6fa5" stroke-width="2.5" marker-end="url(#arb)"/>
+  <rect x="330" y="112" width="320" height="90" rx="8" fill="#fdf3f3" stroke="#c01c28" stroke-width="2"/>
+  <text x="346" y="140" font-weight="bold" fill="#222">looks for Pods</text>
+  <text x="346" y="164" fill="#555" font-size="13">A VM is not a Pod:</text>
+  <text x="346" y="184" fill="#555" font-size="13">nothing to select</text>
+  <line x1="651" y1="157" x2="735" y2="157" stroke="#c01c28" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <circle cx="755" cy="157" r="13" fill="#fff" stroke="#c01c28" stroke-width="2.5"/>
+  <line x1="749" y1="151" x2="761" y2="163" stroke="#c01c28" stroke-width="3"/><line x1="761" y1="151" x2="749" y2="163" stroke="#c01c28" stroke-width="3"/>
+  <text x="778" y="162" fill="#c01c28" font-size="13" font-weight="bold">no target</text>
+  <rect x="40" y="222" width="250" height="90" rx="8" fill="#f3f6fb" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="56" y="250" font-weight="bold" fill="#222">ServiceMonitor</text>
+  <text x="56" y="274" fill="#555" font-size="12.5">on the Service diameter-adapter</text>
+  <line x1="291" y1="267" x2="328" y2="267" stroke="#4a6fa5" stroke-width="2.5" marker-end="url(#arb)"/>
+  <rect x="330" y="222" width="320" height="90" rx="8" fill="#fdf3f3" stroke="#c01c28" stroke-width="2"/>
+  <text x="346" y="250" font-weight="bold" fill="#222">reads the Endpoints of the Service</text>
+  <text x="346" y="274" fill="#1a5fb4" font-size="12.5" font-family="Consolas, monospace">endpoints/diameter-adapter: &lt;none&gt;</text>
+  <text x="346" y="294" fill="#555" font-size="13">(and its port is 8000, not 15020)</text>
+  <line x1="651" y1="267" x2="735" y2="267" stroke="#c01c28" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <circle cx="755" cy="267" r="13" fill="#fff" stroke="#c01c28" stroke-width="2.5"/>
+  <line x1="749" y1="261" x2="761" y2="273" stroke="#c01c28" stroke-width="3"/><line x1="761" y1="261" x2="749" y2="273" stroke="#c01c28" stroke-width="3"/>
+  <text x="778" y="272" fill="#c01c28" font-size="13" font-weight="bold">no target</text>
+  <rect x="40" y="332" width="250" height="90" rx="8" fill="#f3f6fb" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="56" y="360" font-weight="bold" fill="#222">ServiceMonitor + own Endpoints</text>
+  <text x="56" y="384" fill="#555" font-size="12.5">Service without selector,</text>
+  <text x="56" y="403" fill="#555" font-size="12.5">Endpoints written by hand</text>
+  <line x1="291" y1="377" x2="328" y2="377" stroke="#4a6fa5" stroke-width="2.5" marker-end="url(#arb)"/>
+  <rect x="330" y="332" width="320" height="90" rx="8" fill="#f3faf3" stroke="#3b8a3b" stroke-width="2"/>
+  <text x="346" y="360" font-weight="bold" fill="#222">reads the hand-written Endpoints</text>
+  <text x="346" y="384" fill="#555" font-size="13">VM address is fixed in the cluster</text>
+  <text x="346" y="404" fill="#555" font-size="13">label pod=a-vm1 is missing</text>
+  <line x1="651" y1="377" x2="878" y2="377" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="764" y="368" text-anchor="middle" fill="#555" font-size="12">scrapes :15020</text>
+  <circle cx="672" cy="344" r="0" fill="none"/>
+  <text x="764" y="397" text-anchor="middle" fill="#3b8a3b" font-size="13" font-weight="bold">works</text>
+  <rect x="40" y="442" width="250" height="90" rx="8" fill="#f3faf3" stroke="#3b8a3b" stroke-width="3"/>
+  <text x="56" y="470" font-weight="bold" fill="#222">ScrapeConfig</text>
+  <text x="56" y="494" fill="#555" font-size="12.5">staticConfigs, apiVersion v1alpha1</text>
+  <text x="56" y="513" fill="#555" font-size="12.5">(alpha, fields can change)</text>
+  <line x1="291" y1="487" x2="328" y2="487" stroke="#4a6fa5" stroke-width="2.5" marker-end="url(#arb)"/>
+  <rect x="330" y="442" width="320" height="90" rx="8" fill="#f3faf3" stroke="#3b8a3b" stroke-width="3"/>
+  <text x="346" y="470" font-weight="bold" fill="#222">needs no Kubernetes object</text>
+  <text x="346" y="494" fill="#555" font-size="13">DNS name of the VM and port 15020</text>
+  <text x="346" y="514" fill="#555" font-size="13">label pod: a-vm1 comes along</text>
+  <line x1="651" y1="487" x2="878" y2="487" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="764" y="478" text-anchor="middle" fill="#555" font-size="12">scrapes :15020</text>
+  <circle cx="672" cy="454" r="0" fill="none"/>
+  <text x="764" y="507" text-anchor="middle" fill="#3b8a3b" font-size="13" font-weight="bold">works, recommended</text>
+  <rect x="880" y="112" width="280" height="420" rx="8" fill="#f9f5fc" stroke="#7a4fa5" stroke-width="2"/>
+  <text x="896" y="140" font-weight="bold" fill="#222">VM a-vm1</text>
+  <text x="896" y="162" fill="#555" font-size="13">outside Kubernetes, in the mesh</text>
+  <text x="896" y="204" fill="#222" font-size="13">Istio agent listens on</text>
+  <text x="896" y="226" fill="#1a5fb4" font-size="13" font-family="Consolas, monospace">:15020/metrics</text>
+  <text x="896" y="262" fill="#222" font-size="13">metric of the certificate table</text>
+  <text x="896" y="284" fill="#1a5fb4" font-size="12" font-family="Consolas, monospace">istio_agent_cert_expiry_seconds</text>
+  <line x1="896" y1="312" x2="1144" y2="312" stroke="#d9c9e6" stroke-width="1.5"/>
+  <text x="896" y="338" fill="#222" font-size="13" font-weight="bold">Why Pod and Service fail</text>
+  <text x="896" y="362" fill="#555" font-size="13">Istio knows the VM as a</text>
+  <text x="896" y="382" fill="#1a5fb4" font-size="12.5" font-family="Consolas, monospace">WorkloadEntry</text>
+  <text x="896" y="406" fill="#555" font-size="13">Kubernetes does not: no Pod,</text>
+  <text x="896" y="426" fill="#555" font-size="13">and no Endpoints for the Service.</text>
+  <text x="896" y="462" fill="#555" font-size="13">Only an address you give</text>
+  <text x="896" y="482" fill="#555" font-size="13">reaches it.</text>
+  <line x1="40" y1="556" x2="76" y2="556" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="86" y="561" fill="#555" font-size="13">Prometheus scrapes</text>
+  <line x1="260" y1="556" x2="296" y2="556" stroke="#c01c28" stroke-width="2.5" stroke-dasharray="7 5"/>
+  <text x="306" y="561" fill="#555" font-size="13">nothing to scrape (accepted without an error)</text>
+  <rect x="640" y="546" width="18" height="18" rx="3" fill="#f3faf3" stroke="#3b8a3b" stroke-width="2"/>
+  <text x="666" y="561" fill="#555" font-size="13">works</text>
+  <text x="40" y="596" fill="#555" font-size="12.5">Our lab has no operator (and no ScrapeConfig CRD): there the job vm-agents is in the ConfigMap prometheus. The operator tested: v0.95.2.</text>
+</svg>
