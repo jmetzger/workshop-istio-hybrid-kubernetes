@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1100 330" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#dc2626"/></marker>
+  </defs>
+  <!-- left -->
+  <rect x="15" y="15" width="525" height="300" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="30" y="42" font-weight="700" font-size="16" fill="#111827">Circuit breaker (connectionPool)</text>
+  <text x="30" y="62" fill="#374151">"Too much load on the service" → say 503 right away</text>
+  <rect x="40" y="110" width="110" height="50" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="95" y="140" text-anchor="middle" font-weight="700">Client Envoy</text>
+  <rect x="300" y="85" width="220" height="190" rx="10" fill="#fff" stroke="#374151" stroke-width="2"/>
+  <text x="410" y="105" text-anchor="middle" font-weight="700">Service (all pods together)</text>
+  <rect x="330" y="120" width="160" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="410" y="141" text-anchor="middle">pod 1</text>
+  <rect x="330" y="160" width="160" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="410" y="181" text-anchor="middle">pod 2</text>
+  <rect x="330" y="200" width="160" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="410" y="221" text-anchor="middle">pod 3</text>
+  <line x1="150" y1="125" x2="298" y2="125" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="150" y1="145" x2="298" y2="145" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="150" y1="165" x2="240" y2="165" stroke="#dc2626" stroke-width="2.5" marker-end="url(#r)"/>
+  <text x="248" y="170" fill="#dc2626" font-weight="700">503</text>
+  <text x="40" y="300" fill="#374151">Limit reached → extra requests are rejected</text>
+  <!-- right -->
+  <rect x="560" y="15" width="525" height="300" rx="12" fill="#f9fafb" stroke="#9ca3af" stroke-dasharray="6 4"/>
+  <text x="575" y="42" font-weight="700" font-size="16" fill="#111827">Outlier detection (outlierDetection)</text>
+  <text x="575" y="62" fill="#374151">"One pod is bad" → stop using that pod for a while</text>
+  <rect x="585" y="110" width="110" height="50" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="640" y="140" text-anchor="middle" font-weight="700">Client Envoy</text>
+  <rect x="845" y="85" width="220" height="190" rx="10" fill="#fff" stroke="#374151" stroke-width="2"/>
+  <text x="955" y="105" text-anchor="middle" font-weight="700">Service (all pods together)</text>
+  <rect x="875" y="120" width="160" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="955" y="141" text-anchor="middle">pod 1</text>
+  <rect x="875" y="160" width="160" height="32" rx="6" fill="#dcfce7" stroke="#16a34a"/><text x="955" y="181" text-anchor="middle">pod 2</text>
+  <rect x="875" y="200" width="160" height="32" rx="6" fill="#fee2e2" stroke="#dc2626"/><text x="955" y="221" text-anchor="middle" fill="#dc2626">pod 3: 5xx, ejected</text>
+  <line x1="695" y1="125" x2="843" y2="125" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="695" y1="145" x2="843" y2="165" stroke="#16a34a" stroke-width="2.5" marker-end="url(#g)"/>
+  <line x1="695" y1="165" x2="780" y2="205" stroke="#dc2626" stroke-width="2.5" stroke-dasharray="5 4"/>
+  <text x="790" y="225" fill="#dc2626" font-weight="700">✕</text>
+  <text x="585" y="300" fill="#374151">Pod 3 is skipped; it comes back after the ejection time</text>
+</svg>
