@@ -26,6 +26,36 @@ Every sidecar needs a certificate for mTLS. By default `istiod` signs it. In our
 
 `istio-csr` runs **in every cluster**. In our lab both clusters have their own intermediate CA under one common root. That is why a sidecar in cluster a trusts a sidecar in cluster b.
 
+## What a sidecar holds: the chain of trust
+
+![Chain of trust: Root CA, Intermediate CA and leaf, and what a sidecar keeps in memory](/images/trust-chain.svg)
+
+The chain is `Root CA` → `Intermediate CA` → leaf certificate. The intermediate CA signs every leaf, the root signs only the intermediate.
+
+Every sidecar keeps two secrets in memory (in the `pilot-agent` and in Envoy, nothing on disk):
+
+| Secret | Content |
+|---|---|
+| `default` | its own leaf, the intermediate certificate and the private key of the leaf (created in the pod, it never leaves it) |
+| `ROOTCA` (the bundle) | the **public root certificate(s) only**, no intermediate, no leaf, no key |
+
+In a handshake each side sends its leaf and the intermediate, never the root. The other side checks the signatures up to a root in its `ROOTCA`, the validity dates and the SPIFFE ID. Everything is checked **locally**: no OCSP, no CRL, no call to `istio-csr` or the PKI.
+
+Look at what a sidecar holds:
+
+```bash
+istioctl proxy-config secret <pod> -n <namespace>
+```
+
+You see two lines, `default` and `ROOTCA`. Add `-o json` for the PEM data.
+
+What follows from this (read from the source code of Istio and istio-csr, **not measured in our lab**):
+
+- The root reaches a sidecar in the **answer to its certificate request**: `istio-csr` adds the root bundle as the last entry of the chain. A changed bundle therefore arrives at the latest when the sidecar renews its certificate (in our lab every 10 minutes at most) or when the pod restarts.
+- `istio-csr` reloads its root file when it changes and refuses to hand out a chain that does not lead to one of its current roots.
+- A new intermediate under the **same root** changes nothing for the sidecars: old and new leaves are both valid until the old ones expire.
+- There is **no revocation**. If an intermediate key is stolen, the stolen intermediate stays valid until it expires or until its root is removed from the bundle of every sidecar. For a root change first add the new root, wait until every sidecar has it, only then remove the old one.
+
 ## Which `Issuer`?
 
 For Istio it makes no difference who signs in the end: `istio-csr` always creates a `CertificateRequest`, and only the `Issuer` object changes.
