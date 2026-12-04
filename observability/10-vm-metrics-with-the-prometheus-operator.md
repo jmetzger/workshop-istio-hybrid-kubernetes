@@ -86,7 +86,7 @@ What this means for you:
 - It works and is widely used. Alpha here means: **the fields can still change**, with fewer promises than for `v1`.
 - Read the release notes of the operator before an upgrade, and look for changes to `ScrapeConfig`.
 - When the version changes (to `v1beta1` later), you have to change `apiVersion` in your objects.
-- If your team does not accept alpha objects, the Prometheus resource has a stable alternative: `spec.additionalScrapeConfigs` (a Secret with the plain Prometheus job, the same text as in our ConfigMap). The operator documentation recommends it over the CRD for exactly this case. We did not test it.
+- If your team does not accept alpha objects, there is another way that is not a separate object: `spec.additionalScrapeConfigs` on the `Prometheus` resource. It points to a key of a Secret that holds plain Prometheus jobs (the same text as in our ConfigMap). The operator **appends** them to the configuration it generates. The documentation warns that you are responsible for the text being valid and that such jobs can break after a Prometheus upgrade, so read the Prometheus release notes. We did not test it.
 
 ## Option: ServiceMonitor with a Service without selector
 
