@@ -97,6 +97,7 @@ All material in this repository is in English.
 
   1. Training pad
      * [Yopad 16.11. - 18.11.2026: links, exercises and schedule of the training](yopad-2026-11-16-18.md)
+     * [Yopad 02.12. - 04.12.2026: links, exercises and schedule of the training](yopad-2026-12-02-04.md)
 
   1. Miscellaneous
      * [OpenID Connect at the ingress gateway: browser login with oauth2-proxy, JWT and claim check](miscellaneous/01-oidc-with-the-ingress-gateway.md)
