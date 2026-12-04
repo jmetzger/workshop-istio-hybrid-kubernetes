@@ -27,6 +27,12 @@ Commits `81e9dc1`, `51390f4` (Grafik und Screenshots), `1c13bed` (Pfeilrichtung:
 - **Nicht getestet:** Silence per Klick in der Oberflaeche (nur ueber die API), `group_by` mit zwei Services, die Operator-Tabelle, Aufruf der Seite durch einen Teilnehmer ohne Admin-Rechte.
 - **Reste auf `tln12` (Testslot):** Gruppe `istio-mesh` im Key `alerts`, die Webhook-Route in der ConfigMap `alertmanager`, Deployment und Service `webhook`, Namespace `alert-test` mit `httpbin` und `client`, ein Silence (lief 2026-12-04 07:12 UTC aus). Sicherung der Original-ConfigMaps auf dem Bastion unter `/root/alert-test-backup/`. Zuruecksetzen steht aus.
 
+### Neue Seite: Circuit breaker vs. outlier detection (`traffic-management/05-circuit-breaker-vs-outlier-detection.md`)
+
+Commits `cb70a68` (Seite, Grafik `images/cb-vs-outlier.svg`, Agenda-Eintrag in `README.md` unter "Traffic management" nach `04`) und `b6c5af3` (Tabelle "What do the limits count?"). Auslöser: Teilnehmerfrage "Ist der Circuit Breaker pro Service?". Aussage der Seite: `connectionPool` gilt für den ganzen Ziel-Host (alle Pods), gezählt **pro Client-Envoy**; `maxConnections` zählt TCP-Verbindungen, nicht Requests (bei HTTP/1.1 etwa gleich viele gleichzeitige Requests), `http1MaxPendingRequests` ist die Warteschlange, `http2MaxRequests` die Grenze für gleichzeitige Requests bei HTTP/2. `outlierDetection` arbeitet pro Pod.
+- **Nicht getestet:** weder das YAML-Beispiel noch die Zählung auf einem Cluster, alles aus Istio-Wissen. PDF (`README.pdf`) **nicht** neu erzeugt.
+- **Doppelte Kopie:** Im Repo `vorbereitung-istio-telekom-experteach` liegt eine ältere Fassung unter `docs/` (Forgejo, Commit `8ea5d65`, ohne die Tabelle). Maßgeblich ist diese Seite hier. Ob die Kopie dort bleiben soll, ist offen.
+
 ### Arbeitsweise (damit es naechstes Mal schneller geht)
 
 - **Zugang zu den Clustern ohne `lib.sh`:** `init` aus dem Skill verlangt `HCLOUD_TOKEN`. Fuer reine Cluster-Arbeit reicht `ssh root@<Bastion>` mit dem Schluessel und Host aus `~/ipv6-clusters/tk-2026-12/config.env` (nie ausgeben), dann `kubectl --kubeconfig /home/<tln>/.kube/config --context cluster-a|b`. Teilnehmersicht: `runuser -l <tln> -c ...`. **`pkill -f` und `pgrep -f` nicht mit dem eigenen Suchmuster im Befehl** (trifft die eigene Shell, Exit 144): Muster wie `[p]ort-forward`.
