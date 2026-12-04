@@ -78,7 +78,27 @@ Until a pod is restarted it keeps the old bundle in memory and still accepts eve
 
 Do **not** keep the old root next to the new one in this case: a forged certificate would still validate against it. Having both roots in the bundle is right for a **planned** change: add the new root first, wait until every sidecar has it, then remove the old one.
 
-Adding anchors through `meshConfig.caCertificates` (with `ISTIO_MULTIROOT_MESH=true` in `istiod` and `PROXY_CONFIG_XDS_AGENT=true` in the sidecars) pushes them to the sidecars at once, but it can only **add**. A root that `istio-csr` still delivers is not removed by it.
+A push of extra roots (next section) does not replace these steps: it cannot remove a root that `istio-csr` still delivers.
+
+## Optional: push extra roots without a restart
+
+![Trust anchors pushed from a SPIFFE bundle endpoint or from meshConfig through istiod to the sidecars in pods and on VMs](/images/trust-anchor-push.svg)
+
+Normally a sidecar learns the roots from the answer of `istio-csr` to its certificate request, so a changed bundle arrives at the next renewal or restart. There is a second path for **extra** roots. It is off by default and **not built in our lab**; this is read from the source code of Istio 1.33, not tried:
+
+1. Put the roots in `meshConfig.caCertificates`, either as `pem:` (a certificate) or as `spiffeBundleUrl:` (an HTTPS URL that serves the roots in SPIFFE format, for example from SPIRE).
+2. Set `ISTIO_MULTIROOT_MESH=true` in `istiod`. It keeps one trust bundle from all sources, fetches the URL once and then every 30 minutes, and pushes the bundle to the sidecars when it changes.
+3. Set `PROXY_CONFIG_XDS_AGENT=true` as an environment variable of the sidecar. Without it the `pilot-agent` does not ask for this push and ignores it.
+4. The `pilot-agent` merges the pushed roots with the roots from the `istio-csr` answer (no duplicates) into `ROOTCA` and fetches a new leaf at once. No restart is needed.
+
+It works the same for a sidecar in a pod and for the sidecar on a VM, because both run the same `pilot-agent`. On a VM the variable goes into `cluster.env` (see [how a VM joins the mesh](../virtual-machines/00-how-a-vm-joins-the-mesh.md)).
+
+It works **together with `istio-csr`**: the roots from `istio-csr` stay, the pushed ones are added. It is useful for a **planned** root change, because the new root reaches every sidecar within about 30 minutes without waiting for each renewal. What it does not do:
+
+- It does not remove a root that `istio-csr` still delivers. A root that comes **only** from the pushed bundle disappears again when it is removed from the source, because each fetch replaces what that source gave.
+- It does not replace the restart after a compromise.
+- The check at the handshake stays local in Envoy. Only the list of roots is fetched.
+- If the URL cannot be fetched, `istiod` writes an error to its log. What happens to the roots of that source then, we did not follow to the end: test it before you rely on it.
 
 ## Which `Issuer`?
 

@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg viewBox="0 0 1160 660" xmlns="http://www.w3.org/2000/svg" font-family="system-ui, sans-serif" font-size="14">
+  <rect width="100%" height="100%" fill="#ffffff"/>
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#374151"/>
+    </marker>
+    <marker id="arrB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#2563eb"/>
+    </marker>
+    <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M0,0 L10,5 L0,10 z" fill="#16a34a"/>
+    </marker>
+  </defs>
+
+  <text x="20" y="24" font-weight="700" font-size="16" fill="#374151">Optional: push extra trust anchors to every sidecar, pod and VM (no restart)</text>
+
+  <!-- left column: sources -->
+  <rect x="20" y="45" width="280" height="75" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="2"/>
+  <text x="160" y="72" text-anchor="middle" font-weight="700" font-size="16">PKI / trust owner</text>
+  <text x="160" y="98" text-anchor="middle">publishes its root certificates</text>
+
+  <line x1="160" y1="120" x2="160" y2="160" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+
+  <rect x="20" y="160" width="280" height="95" rx="10" fill="#fee2e2" stroke="#b91c1c" stroke-width="2"/>
+  <text x="160" y="187" text-anchor="middle" font-weight="700" font-size="16">SPIFFE bundle endpoint</text>
+  <text x="160" y="212" text-anchor="middle">an HTTPS URL, SPIFFE format</text>
+  <text x="160" y="234" text-anchor="middle" fill="#991b1b">for example served by SPIRE</text>
+
+  <rect x="20" y="300" width="280" height="95" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="160" y="327" text-anchor="middle" font-weight="700" font-size="16">meshConfig.caCertificates</text>
+  <text x="160" y="352" text-anchor="middle">pem: (a certificate) or</text>
+  <text x="160" y="374" text-anchor="middle">spiffeBundleUrl: (the URL above)</text>
+
+  <!-- istiod -->
+  <rect x="380" y="140" width="290" height="230" rx="12" fill="#dcfce7" stroke="#16a34a" stroke-width="2"/>
+  <text x="525" y="170" text-anchor="middle" font-weight="700" font-size="16">istiod</text>
+  <text x="525" y="198" text-anchor="middle">ISTIO_MULTIROOT_MESH=true</text>
+  <text x="525" y="226" text-anchor="middle">keeps one trust bundle</text>
+  <text x="525" y="248" text-anchor="middle">from all sources</text>
+  <text x="525" y="276" text-anchor="middle">fetches the URL once</text>
+  <text x="525" y="298" text-anchor="middle">and then every 30 minutes</text>
+  <text x="525" y="326" text-anchor="middle" fill="#166534">pushes it when it changes (PCDS)</text>
+
+  <line x1="300" y1="207" x2="380" y2="207" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="340" y="198" text-anchor="middle" font-size="11" fill="#374151">fetch</text>
+  <line x1="300" y1="347" x2="380" y2="347" stroke="#374151" stroke-width="2" marker-end="url(#arr)"/>
+  <text x="340" y="338" text-anchor="middle" font-size="11" fill="#374151">watch</text>
+
+  <!-- right: sidecars -->
+  <rect x="750" y="45" width="390" height="165" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="945" y="72" text-anchor="middle" font-weight="700" font-size="16">Sidecar in a pod</text>
+  <text x="945" y="98" text-anchor="middle">env PROXY_CONFIG_XDS_AGENT=true</text>
+  <text x="945" y="124" text-anchor="middle" font-weight="700">ROOTCA = roots from the istio-csr answer</text>
+  <text x="945" y="144" text-anchor="middle" font-weight="700">+ the pushed roots</text>
+  <text x="945" y="172" text-anchor="middle" fill="#166534">then fetches a new leaf at once</text>
+  <text x="945" y="194" text-anchor="middle" fill="#166534" font-size="12">(no restart needed)</text>
+
+  <rect x="750" y="235" width="390" height="190" rx="10" fill="#f0fdf4" stroke="#16a34a" stroke-width="2"/>
+  <text x="945" y="262" text-anchor="middle" font-weight="700" font-size="16">Sidecar on a VM</text>
+  <text x="945" y="288" text-anchor="middle">line PROXY_CONFIG_XDS_AGENT='true'</text>
+  <text x="945" y="308" text-anchor="middle">in /var/lib/istio/envoy/cluster.env</text>
+  <text x="945" y="334" text-anchor="middle" font-weight="700">ROOTCA = roots from the istio-csr answer</text>
+  <text x="945" y="354" text-anchor="middle" font-weight="700">+ the pushed roots</text>
+  <text x="945" y="382" text-anchor="middle" fill="#991b1b">/etc/certs/root-cert.pem is not touched:</text>
+  <text x="945" y="402" text-anchor="middle" fill="#991b1b">it stays a static file (see the VM page)</text>
+
+  <line x1="670" y1="190" x2="750" y2="130" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+  <line x1="670" y1="320" x2="750" y2="330" stroke="#2563eb" stroke-width="2" marker-end="url(#arrB)"/>
+  <text x="705" y="240" text-anchor="middle" font-size="12" fill="#1e40af">push</text>
+
+  <!-- istio-csr -->
+  <rect x="380" y="440" width="290" height="70" rx="10" fill="#dbeafe" stroke="#2563eb" stroke-width="2"/>
+  <text x="525" y="468" text-anchor="middle" font-weight="700" font-size="16">istio-csr</text>
+  <text x="525" y="492" text-anchor="middle" fill="#1e40af">still delivers its roots as before</text>
+  <path d="M670,475 L850,475 L850,425" fill="none" stroke="#2563eb" stroke-width="2" stroke-dasharray="6 4" marker-end="url(#arrB)"/>
+  <text x="760" y="498" text-anchor="middle" font-size="12" fill="#1e40af">CSR response (every sidecar)</text>
+
+  <!-- notes -->
+  <rect x="20" y="540" width="560" height="100" rx="10" fill="#ffffff" stroke="#16a34a" stroke-width="2"/>
+  <text x="40" y="566" font-weight="700" fill="#166534">What it is good for</text>
+  <text x="40" y="590">A new root reaches every sidecar within about 30 minutes,</text>
+  <text x="40" y="612">without a restart. Good for a planned root change.</text>
+  <text x="40" y="630" font-size="12" fill="#6b7280">Read from the source code, not tried in our lab.</text>
+
+  <rect x="600" y="540" width="540" height="100" rx="10" fill="#ffffff" stroke="#b91c1c" stroke-width="2"/>
+  <text x="620" y="566" font-weight="700" fill="#b91c1c">What it cannot do</text>
+  <text x="620" y="590">It does not remove a root that istio-csr still delivers.</text>
+  <text x="620" y="612">It does not replace the restart after a compromise.</text>
+  <text x="620" y="630" font-size="12" fill="#6b7280">The check at the handshake stays local in Envoy.</text>
+</svg>

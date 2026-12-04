@@ -23,8 +23,17 @@ The command `istioctl x workload entry configure` reads the `WorkloadGroup` and 
 | `cluster.env` | `/var/lib/istio/envoy/cluster.env` | One `KEY='value'` line per setting. `istio-start.sh` reads it and every line becomes an environment variable of the sidecar. See below |
 | `mesh.yaml` | `/etc/istio/config/mesh` | The mesh configuration for the agent: `discoveryAddress: istiod.istio-system.svc:15012`, `meshId`, and under `proxyMetadata` the same entries as in `cluster.env` |
 | `hosts` | appended to `/etc/hosts` | One line: `<ISTIOD_ADDR> istiod.istio-system.svc`, so the VM finds `istiod` by name |
-| `root-cert.pem` | `/etc/certs/root-cert.pem` | The root certificate of the mesh (in our lab `Lab Root CA tln1`), so the VM trusts `istiod` and the other workloads |
+| `root-cert.pem` | `/etc/certs/root-cert.pem` | The root certificate of the mesh (in our lab `Lab Root CA tln1`), so the VM trusts `istiod`. It is a static file, see below |
 | `istio-token` | `/var/run/secrets/tokens/istio-token` | A token (JWT) of the service account `diameter-adapter` in the namespace `vm`. The agent uses it once to get its workload certificate. **Secret**, valid for a short time (one hour by default). Do not print it and do not commit it |
+
+**The root certificate on the VM is a static file.** `/etc/certs/root-cert.pem` is a copy that `istioctl` made once. The `pilot-agent` uses it to trust `istiod` (the file is what `FindRootCAForXDS` finds in the source code of Istio 1.33). Nothing updates the file when the root of the mesh changes. The roots for checking the **other workloads** are a different thing: they arrive with the certificate, in the answer of `istio-csr`, as in a pod. So after a root change:
+
+* the VM keeps a valid workload certificate and the new bundle after its next renewal, **but**
+* `/etc/certs/root-cert.pem` must be replaced by hand with the new root (or with a file that holds both roots during a planned change), and the sidecar restarted. Otherwise the VM cannot connect to `istiod` any more once `istiod` has a certificate from the new root.
+
+(Read from the source code, not tried in our lab. Whether the agent reloads the file without a restart we did not check.)
+
+Extra roots can also be pushed to a VM, with `PROXY_CONFIG_XDS_AGENT='true'` in `cluster.env`: see [push extra roots without a restart](../fundamentals/08-certificates-with-cert-manager-and-istio-csr.md#optional-push-extra-roots-without-a-restart). That does not change the static file either.
 
 This is the `cluster.env` of our lab (lines in the order `istioctl` writes them). There is no dual stack line, because `istiod` has no `ISTIO_DUAL_STACK` setting:
 
