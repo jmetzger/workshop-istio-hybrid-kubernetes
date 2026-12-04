@@ -16,6 +16,8 @@ Measured in our lab (Istio 1.29.9, sidecar mode, the Prometheus and Alertmanager
 
 ## How it works
 
+![Alerting: the sidecars count, Prometheus holds the rules and finds the problem, Alertmanager decides who is told; a rule is inactive, pending or firing](/images/alerting-overview.svg)
+
 ```
 Envoy sidecar --(istio_requests_total)--> Prometheus --(rule is true for 1 min)--> Alertmanager --> receiver
 ```
@@ -185,6 +187,16 @@ Watch in the first terminal and in the browser. Measured in our lab, counted fro
 | about 1:40 | Alertmanager, `/#/alerts` | the alert appears |
 | a few seconds later | receiver | the notification arrived |
 
+What you see in Prometheus, menu **Alerts**: the group `istio-mesh` (from the key `alerts`) with both rules, `HighErrorRate` is `FIRING`. The group `lab` with the rules of the lab is above it.
+
+![Prometheus, page Alerts: group lab with Watchdog firing, TargetDown inactive, CertificateExpiresSoon pending; group istio-mesh with HighErrorRate and HighLatencyP99 firing](/images/alerting-1-prometheus-alerts.png)
+
+Open the rule (click the arrow) to see what Prometheus knows: the query, `for: 1m`, the labels, the text of the summary, and below it the alert itself with its state, the time it is active and the current value (here 0.33, a third of the requests fail).
+
+![Prometheus: the rule HighErrorRate opened. The query, for 1m, severity critical, and the firing alert for httpbin with value 0.328](/images/alerting-2-prometheus-rule-firing.png)
+
+In the Alertmanager page (`/#/alerts`) the same alert is there once it fires, grouped by the receiver and by the labels from `group_by`: `Watchdog` goes to `lab`, `HighErrorRate` goes to `webhook`. (The picture in step 6 shows this page.)
+
 Read the notification:
 
 ```
@@ -225,11 +237,18 @@ kubectl -n alert-test exec client -- sh -c 'for j in 1 2 3 4; do (for i in $(seq
 | about 2:00 | Prometheus, **Alerts** | `firing` |
 | about 2:00 | Alertmanager | the alert is there, but its state is `suppressed`, not `active` |
 
-In the Alertmanager page, silenced alerts are hidden by default. If you do not see it, tick **Silenced** in the filter bar. You can also ask the API:
+In the Alertmanager page, silenced alerts are hidden by default. If you do not see it, tick **Silenced** in the filter bar. The page then shows the three groups: `Watchdog` (receiver `lab`), `HighErrorRate` (receiver `webhook`, active) and `HighLatencyP99` (receiver `webhook`, with the red mark **Silenced**).
+
+![Alertmanager, page Alerts: Watchdog for the receiver lab, HighErrorRate for the receiver webhook, HighLatencyP99 for the receiver webhook with the red mark Silenced](/images/alerting-3-alertmanager-alerts.png)
+ You can also ask the API:
 
 ```
 kubectl -n istio-system exec deploy/alertmanager -- wget -qO- localhost:9093/api/v2/alerts | python3 -m json.tool | grep -e alertname -e '"state"' -e silencedBy -A1
 ```
+
+The page **Silences** lists the silence. The buttons **View**, **Edit** and **Expire** are in this line. Every silence has an end time:
+
+![Alertmanager, page Silences: one active silence with the matcher alertname=HighLatencyP99, with the buttons View, Edit and Expire](/images/alerting-4-alertmanager-silences.png)
 
 **4. Look at the receiver.** The rule fires in Prometheus, but the receiver got nothing for it:
 

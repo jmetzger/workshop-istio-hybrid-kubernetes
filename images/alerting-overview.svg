@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 600" width="1200" height="600" font-family="Segoe UI, Arial, sans-serif" font-size="14">
+  <defs>
+    <marker id="arr" markerUnits="userSpaceOnUse" markerWidth="12" markerHeight="12" refX="11" refY="6" orient="auto"><path d="M0,0 L12,6 L0,12 z" fill="#d9730d"/></marker>
+  </defs>
+  <rect width="1200" height="600" fill="#ffffff"/>
+  <text x="600" y="34" text-anchor="middle" font-size="20" font-weight="bold" fill="#222">Alerting: who finds the problem, and who tells whom</text>
+  <text x="600" y="58" text-anchor="middle" fill="#555" font-size="13">Prometheus holds the rules and finds the problem. Alertmanager decides who is told. Measured in our lab.</text>
+
+  <!-- 1 sidecars -->
+  <text x="40" y="96" font-weight="bold" fill="#222">1. Count</text>
+  <rect x="40" y="110" width="220" height="180" rx="8" fill="#f3faf3" stroke="#3b8a3b" stroke-width="2"/>
+  <text x="56" y="136" font-weight="bold" fill="#222">Envoy sidecars</text>
+  <text x="56" y="158" fill="#555" font-size="13">count every request</text>
+  <text x="56" y="188" fill="#1a5fb4" font-size="12" font-family="Consolas, monospace">istio_requests_total</text>
+  <text x="56" y="208" fill="#1a5fb4" font-size="12" font-family="Consolas, monospace">response_code</text>
+  <text x="56" y="228" fill="#1a5fb4" font-size="12" font-family="Consolas, monospace">destination_service_name</text>
+  <text x="56" y="262" fill="#555" font-size="13">nothing to configure</text>
+
+  <line x1="260" y1="200" x2="348" y2="200" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="304" y="188" text-anchor="middle" fill="#555" font-size="12">scrape</text>
+
+  <!-- 2 prometheus -->
+  <text x="350" y="96" font-weight="bold" fill="#222">2. Find the problem</text>
+  <rect x="350" y="110" width="320" height="180" rx="8" fill="#f3f6fb" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="366" y="136" font-weight="bold" fill="#222">Prometheus: the rules</text>
+  <text x="366" y="158" fill="#555" font-size="13">checks every rule again and again</text>
+  <text x="366" y="188" fill="#222" font-size="13">HighErrorRate: more than 5% are 5xx</text>
+  <text x="366" y="208" fill="#222" font-size="13">HighLatencyP99: P99 above 1 second</text>
+  <text x="366" y="238" fill="#555" font-size="13">ConfigMap prometheus, key</text>
+  <text x="366" y="258" fill="#1a5fb4" font-size="13" font-family="Consolas, monospace">alerts</text>
+  <text x="366" y="278" fill="#555" font-size="13">page: Alerts (shows every rule)</text>
+
+  <line x1="670" y1="200" x2="758" y2="200" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="714" y="188" text-anchor="middle" fill="#555" font-size="12">firing</text>
+
+  <!-- 3 alertmanager -->
+  <text x="760" y="96" font-weight="bold" fill="#222">3. Decide who is told</text>
+  <rect x="760" y="110" width="400" height="180" rx="8" fill="#fbf6ee" stroke="#d9730d" stroke-width="2"/>
+  <text x="776" y="136" font-weight="bold" fill="#222">Alertmanager: the routing</text>
+  <text x="776" y="158" fill="#555" font-size="13">knows no rules, only alerts that fire</text>
+  <text x="776" y="188" fill="#222" font-size="13">route: by severity</text>
+  <text x="776" y="208" fill="#222" font-size="13">group: one message per alertname and service</text>
+  <text x="776" y="228" fill="#222" font-size="13">silence: mute for a while (the only thing</text>
+  <text x="776" y="246" fill="#222" font-size="13">you change in its page)</text>
+  <text x="776" y="272" fill="#555" font-size="13">ConfigMap alertmanager</text>
+
+  <!-- rule states -->
+  <text x="350" y="346" font-weight="bold" fill="#222">A rule has three states</text>
+  <rect x="350" y="360" width="88" height="44" rx="6" fill="#eef0f2" stroke="#8a929a" stroke-width="2"/>
+  <text x="394" y="387" text-anchor="middle" fill="#222" font-weight="bold">inactive</text>
+  <line x1="438" y1="382" x2="464" y2="382" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <rect x="466" y="360" width="88" height="44" rx="6" fill="#fff4cc" stroke="#c9a400" stroke-width="2"/>
+  <text x="510" y="387" text-anchor="middle" fill="#222" font-weight="bold">pending</text>
+  <line x1="554" y1="382" x2="580" y2="382" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <rect x="582" y="360" width="88" height="44" rx="6" fill="#fbe0e0" stroke="#c0392b" stroke-width="2"/>
+  <text x="626" y="387" text-anchor="middle" fill="#222" font-weight="bold">firing</text>
+  <text x="394" y="424" text-anchor="middle" fill="#555" font-size="12">condition</text>
+  <text x="394" y="440" text-anchor="middle" fill="#555" font-size="12">is false</text>
+  <text x="510" y="424" text-anchor="middle" fill="#555" font-size="12">true, but not</text>
+  <text x="510" y="440" text-anchor="middle" fill="#555" font-size="12">yet for: 1m</text>
+  <text x="626" y="424" text-anchor="middle" fill="#555" font-size="12">true long enough</text>
+  <text x="626" y="440" text-anchor="middle" fill="#555" font-size="12">sent on</text>
+  <text x="510" y="472" text-anchor="middle" fill="#1a5fb4" font-size="13">in our lab: pending after 0:50, firing after 1:40</text>
+
+  <!-- receivers -->
+  <line x1="860" y1="290" x2="860" y2="358" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="872" y="330" fill="#555" font-size="12">all other alerts</text>
+  <line x1="1070" y1="290" x2="1070" y2="358" stroke="#d9730d" stroke-width="2.5" marker-end="url(#arr)"/>
+  <text x="1082" y="330" fill="#555" font-size="12">critical, warning</text>
+  <rect x="760" y="360" width="200" height="110" rx="8" fill="#f3f6fb" stroke="#4a6fa5" stroke-width="2"/>
+  <text x="776" y="386" font-weight="bold" fill="#222">receiver lab</text>
+  <text x="776" y="408" fill="#555" font-size="13">no integration, on purpose:</text>
+  <text x="776" y="428" fill="#555" font-size="13">you see the alert only in</text>
+  <text x="776" y="448" fill="#555" font-size="13">the Alertmanager page</text>
+  <rect x="970" y="360" width="190" height="110" rx="8" fill="#f3faf3" stroke="#3b8a3b" stroke-width="2"/>
+  <text x="986" y="386" font-weight="bold" fill="#222">receiver webhook</text>
+  <text x="986" y="408" fill="#555" font-size="13">a small web server that</text>
+  <text x="986" y="428" fill="#555" font-size="13">prints every message.</text>
+  <text x="986" y="448" fill="#555" font-size="13">Stands for mail or chat.</text>
+
+  <!-- takeaway -->
+  <rect x="40" y="510" width="1120" height="64" rx="8" fill="#fff7e6" stroke="#d9730d" stroke-width="2"/>
+  <text x="60" y="538" fill="#222" font-weight="bold">Remember</text>
+  <text x="150" y="538" fill="#222">A rule is in Prometheus. It shows in the Alertmanager only after it fires.</text>
+  <text x="60" y="560" fill="#222">No operator in our lab: both are ConfigMaps, changed with </text>
+  <text x="436" y="560" fill="#1a5fb4" font-family="Consolas, monospace">kubectl patch --patch-file</text>
+</svg>
