@@ -84,6 +84,7 @@ All material in this repository is in English.
      * [Read the day-2 values in Grafana](observability/07-read-the-day-2-values-in-grafana.md)
      * [Traces with Jaeger: follow one request through both clusters](observability/08-traces-with-jaeger.md)
      * [Alerting: get notified when the mesh has a problem](observability/09-alerting-with-prometheus-and-alertmanager.md)
+     * [ServiceMonitor and PodMonitor: the same scraping with the Prometheus Operator](observability/10-podmonitor-servicemonitor-with-operator.md)
 
   1. Upgrade
      * [Upgrade Istio: control plane first, then the proxies](upgrade/01-upgrade-istio-in-place.md)
