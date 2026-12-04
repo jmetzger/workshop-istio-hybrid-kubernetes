@@ -16,8 +16,19 @@ Both live in the same place: `trafficPolicy` of a `DestinationRule`. Both protec
 
 **Yes.** The limits count requests to the **destination host** (all its pods together), not per pod. Two details:
 
-- Every **client sidecar counts on its own**. A limit of 10 means 10 per client Envoy, not 10 for the whole mesh.
+- Every **client sidecar counts on its own**. A limit of 10 connections means 10 per client Envoy, not 10 for the whole mesh.
 - With `subsets` in the `DestinationRule`, the limit applies per subset.
+
+## What do the limits count?
+
+| Field | What it counts |
+|---|---|
+| `tcp.maxConnections` | **TCP connections** to the service (not requests) |
+| `http.http1MaxPendingRequests` | Requests **waiting for a free connection** (the queue) |
+| `http.maxRequestsPerConnection` | Requests per connection. `1` means no keep-alive: every request gets its own connection |
+| `http.http2MaxRequests` | **Concurrent requests** (HTTP/2 only) |
+
+With HTTP/1.1, one connection carries one request at a time. So `maxConnections: 10` means about 10 requests in flight, plus `http1MaxPendingRequests: 10` waiting. Everything above that gets a 503 at once. With HTTP/2 many requests share one connection, so use `http2MaxRequests` there.
 
 Outlier detection is the opposite: it works **per pod** and only skips the bad ones.
 
@@ -31,7 +42,7 @@ metadata:
 spec:
   host: my-svc
   trafficPolicy:
-    connectionPool:            # circuit breaker: max load on the service
+    connectionPool:            # circuit breaker: limits towards the whole service
       http:
         http1MaxPendingRequests: 10
         maxRequestsPerConnection: 1
